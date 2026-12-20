@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="630" viewBox="0 0 1520 630" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+<defs>
+  <filter id="shadowCard" x="-20%" y="-30%" width="140%" height="170%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#0F172A" flood-opacity="0.10"/>
+  </filter>
+  <filter id="shadowBox" x="-6%" y="-8%" width="112%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+  </filter>
+  <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#8FA3BF"/>
+  </marker>
+  <marker id="arrowHeadSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#B6C4D8"/>
+  </marker>
+</defs>
+<rect width="1520" height="630" fill="#FFFFFF"/>
+<circle cx="33" cy="30" r="5" fill="#2563EB"/>
+<text x="43" y="34" font-size="12" fill="#5B6B82">桌面端 / 接入</text>
+<circle cx="137.4" cy="30" r="5" fill="#0E9F6E"/>
+<text x="147.4" y="34" font-size="12" fill="#5B6B82">Host 编排</text>
+<circle cx="223.32" cy="30" r="5" fill="#6D4AE0"/>
+<text x="233.32" y="34" font-size="12" fill="#5B6B82">执行内核</text>
+<circle cx="301.32" cy="30" r="5" fill="#C97A0A"/>
+<text x="311.32" y="34" font-size="12" fill="#5B6B82">Harness 治理</text>
+<circle cx="407.4" cy="30" r="5" fill="#0B8DB3"/>
+<text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
+<circle cx="497.4" cy="30" r="5" fill="#D64550"/>
+<text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">计划模式与两道关口 · 模型提议，Host 决策</text>
+<linearGradient id="g26" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
+<rect x="28" y="56" width="600" height="284" rx="24" fill="url(#g26)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
+<text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">普通模式 vs 计划模式</text>
+<text x="78" y="102" font-size="11.5" fill="#7C8BA1">差别在工具白名单与是否必须产出 pending Task</text>
+<rect x="48" y="114" width="560" height="100" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="125" width="4.5" height="78" rx="2.25" fill="#0E9F6E"/>
+<text x="71" y="137.0" font-size="14.5" font-weight="700" fill="#1F2937">普通模式</text>
+<text x="71" y="155.5" font-size="11.2" fill="#64748B">全部可见工具（核心 ∪ 已激活）</text>
+<text x="71" y="170.7" font-size="11.2" fill="#64748B">模型可写文件 / 执行命令</text>
+<text x="71" y="185.9" font-size="11.2" fill="#64748B">直接进入执行闭环</text>
+<rect x="48" y="224" width="560" height="100" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="235" width="4.5" height="78" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="247.0" font-size="14.5" font-weight="700" fill="#1F2937">计划模式</text>
+<text x="71" y="265.5" font-size="11.2" fill="#64748B">仅 PLAN_ALLOWED_TOOLS 白名单</text>
+<text x="71" y="280.7" font-size="11.2" fill="#64748B">只调研、不产生副作用</text>
+<text x="71" y="295.9" font-size="11.2" fill="#64748B">必须调用 task_create 生成 pending Task</text>
+<linearGradient id="g27" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFFBF3"/><stop offset="1" stop-color="#FEF2DF"/></linearGradient>
+<rect x="652" y="56" width="820" height="292" rx="24" fill="url(#g27)" stroke="#F5D9AE" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="668" y="70" width="26" height="26" rx="9" fill="#C97A0A"/>
+<text x="681" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="702" y="86" font-size="14.5" font-weight="700" fill="#C97A0A">两道关口</text>
+<text x="702" y="102" font-size="11.5" fill="#7C8BA1">计划确认与工具审批，均由人工决定</text>
+<rect x="672" y="114" width="780" height="66" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="681" y="125" width="4.5" height="44" rx="2.25" fill="#C97A0A"/>
+<text x="695" y="137" font-size="14" font-weight="700" fill="#1F2937">关口一 · 计划确认</text>
+<text x="695" y="155" font-size="11" fill="#64748B">task.plan_accept / task.plan_reject</text>
+<text x="695" y="170" font-size="11" fill="#64748B">用户确认后才把 pending Task 转 active；退回则保留记录</text>
+<rect x="672" y="190" width="780" height="66" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="681" y="201" width="4.5" height="44" rx="2.25" fill="#C97A0A"/>
+<text x="695" y="213" font-size="14" font-weight="700" fill="#1F2937">关口二 · 工具审批</text>
+<text x="695" y="231" font-size="11" fill="#64748B">approval.required → 前端允许/拒绝</text>
+<text x="695" y="246" font-size="11" fill="#64748B">作用域 once / run / conversation / global</text>
+<rect x="672" y="266" width="780" height="66" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="681" y="277" width="4.5" height="44" rx="2.25" fill="#C97A0A"/>
+<text x="695" y="289" font-size="14" font-weight="700" fill="#1F2937">Host 兜底</text>
+<text x="695" y="307" font-size="11" fill="#64748B">计划模式白名单在 ToolExecutor 二次校验；</text>
+<text x="695" y="322" font-size="11" fill="#64748B">模型未显式建任务时从回答列表行解析生成 pending Task</text>
+<line x1="760" y1="348" x2="760" y2="372" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<linearGradient id="g28" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FAF8FF"/><stop offset="1" stop-color="#F1EBFF"/></linearGradient>
+<rect x="28" y="376" width="1444" height="160" rx="24" fill="url(#g28)" stroke="#D5C8F8" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="390" width="26" height="26" rx="9" fill="#6D4AE0"/>
+<text x="57" y="407.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="78" y="406" font-size="14.5" font-weight="700" fill="#6D4AE0">计划模式一次完整流程</text>
+<text x="78" y="422" font-size="11.5" fill="#7C8BA1">计划阶段只读 → 人工确认 → 执行阶段按 Task Spec 推进</text>
+<rect x="48.0" y="434" width="263.2" height="86" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57.0" y="445" width="4.5" height="64" rx="2.25" fill="#6D4AE0"/>
+<text x="71.0" y="457.0" font-size="13.2" font-weight="700" fill="#1F2937">① 用户选计划模式</text>
+<text x="71.0" y="474.2" font-size="10.8" fill="#64748B">conversation.send</text>
+<text x="71.0" y="489.0" font-size="10.8" fill="#64748B">mode=plan</text>
+<line x1="311.2" y1="477" x2="329.2" y2="477" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="333.2" y="434" width="263.2" height="86" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="342.2" y="445" width="4.5" height="64" rx="2.25" fill="#6D4AE0"/>
+<text x="356.2" y="457.0" font-size="13.2" font-weight="700" fill="#1F2937">② 只读调研</text>
+<text x="356.2" y="474.2" font-size="10.8" fill="#64748B">白名单工具</text>
+<text x="356.2" y="489.0" font-size="10.8" fill="#64748B">read_file / list_files …</text>
+<line x1="596.4" y1="477" x2="614.4" y2="477" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="618.4" y="434" width="263.2" height="86" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="627.4" y="445" width="4.5" height="64" rx="2.25" fill="#6D4AE0"/>
+<text x="641.4" y="457.0" font-size="13.2" font-weight="700" fill="#1F2937">③ 生成计划</text>
+<text x="641.4" y="474.2" font-size="10.8" fill="#64748B">task_create</text>
+<text x="641.4" y="489.0" font-size="10.8" fill="#64748B">步骤 + 约束 + 验收</text>
+<line x1="881.5999999999999" y1="477" x2="899.5999999999999" y2="477" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="903.5999999999999" y="434" width="263.2" height="86" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="912.5999999999999" y="445" width="4.5" height="64" rx="2.25" fill="#6D4AE0"/>
+<text x="926.5999999999999" y="457.0" font-size="13.2" font-weight="700" fill="#1F2937">④ 用户确认</text>
+<text x="926.5999999999999" y="474.2" font-size="10.8" fill="#64748B">task.plan_accept</text>
+<text x="926.5999999999999" y="489.0" font-size="10.8" fill="#64748B">或 plan_reject</text>
+<line x1="1166.8" y1="477" x2="1184.8" y2="477" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="1188.8" y="434" width="263.2" height="86" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="1197.8" y="445" width="4.5" height="64" rx="2.25" fill="#6D4AE0"/>
+<text x="1211.8" y="457.0" font-size="13.2" font-weight="700" fill="#1F2937">⑤ 执行</text>
+<text x="1211.8" y="474.2" font-size="10.8" fill="#64748B">Task=active</text>
+<text x="1211.8" y="489.0" font-size="10.8" fill="#64748B">按步骤推进并更新</text>
+<text x="760" y="566" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">Task Spec 的 goal / constraints / success_criteria 由 Agent 不可修改，用户修改走 task.spec_revise 生成新版本，Run 绑定创建时版本</text>
+</svg>

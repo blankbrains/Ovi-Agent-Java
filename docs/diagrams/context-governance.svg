@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="800" viewBox="0 0 1520 800" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+<defs>
+  <filter id="shadowCard" x="-20%" y="-30%" width="140%" height="170%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#0F172A" flood-opacity="0.10"/>
+  </filter>
+  <filter id="shadowBox" x="-6%" y="-8%" width="112%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+  </filter>
+  <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#8FA3BF"/>
+  </marker>
+  <marker id="arrowHeadSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#B6C4D8"/>
+  </marker>
+</defs>
+<rect width="1520" height="800" fill="#FFFFFF"/>
+<circle cx="33" cy="30" r="5" fill="#2563EB"/>
+<text x="43" y="34" font-size="12" fill="#5B6B82">桌面端 / 接入</text>
+<circle cx="137.4" cy="30" r="5" fill="#0E9F6E"/>
+<text x="147.4" y="34" font-size="12" fill="#5B6B82">Host 编排</text>
+<circle cx="223.32" cy="30" r="5" fill="#6D4AE0"/>
+<text x="233.32" y="34" font-size="12" fill="#5B6B82">执行内核</text>
+<circle cx="301.32" cy="30" r="5" fill="#C97A0A"/>
+<text x="311.32" y="34" font-size="12" fill="#5B6B82">Harness 治理</text>
+<circle cx="407.4" cy="30" r="5" fill="#0B8DB3"/>
+<text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
+<circle cx="497.4" cy="30" r="5" fill="#D64550"/>
+<text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">上下文治理 · 每步预算与分层压缩</text>
+<linearGradient id="g8" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FAF8FF"/><stop offset="1" stop-color="#F1EBFF"/></linearGradient>
+<rect x="28" y="56" width="520" height="304" rx="24" fill="url(#g8)" stroke="#D5C8F8" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="70" width="26" height="26" rx="9" fill="#6D4AE0"/>
+<text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#6D4AE0">系统提示层 · 固定顺序拼接</text>
+<text x="78" y="102" font-size="11.5" fill="#7C8BA1">prepare_step 每步重建，不写回原始历史</text>
+<rect x="48" y="114" width="480" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="125" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="137.8" font-size="13.2" font-weight="700" fill="#1F2937">基础系统指令</text>
+<text x="515" y="137.8" font-size="10.6" fill="#64748B" text-anchor="end">含模式指令（normal / plan）</text>
+<rect x="48" y="162" width="480" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="173" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="185.8" font-size="13.2" font-weight="700" fill="#1F2937">核心记忆 CORE.md</text>
+<text x="515" y="185.8" font-size="10.6" fill="#64748B" text-anchor="end">稳定事实与偏好</text>
+<rect x="48" y="210" width="480" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="221" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="233.8" font-size="13.2" font-weight="700" fill="#1F2937">长期记忆索引</text>
+<text x="515" y="233.8" font-size="10.6" fill="#64748B" text-anchor="end">最多 5 条已审核摘要线索</text>
+<rect x="48" y="258" width="480" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="269" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="281.8" font-size="13.2" font-weight="700" fill="#1F2937">Wiki 索引 · 任务状态</text>
+<text x="515" y="281.8" font-size="10.6" fill="#64748B" text-anchor="end">已审核项目知识 · 活动 Task Spec</text>
+<rect x="48" y="306" width="480" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="317" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="329.8" font-size="13.2" font-weight="700" fill="#1F2937">Skill 目录 · 滚动摘要</text>
+<text x="515" y="329.8" font-size="10.6" fill="#64748B" text-anchor="end">启用 Skill 摘要 · Run context summary</text>
+<linearGradient id="g9" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
+<rect x="572" y="56" width="900" height="312" rx="24" fill="url(#g9)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="588" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
+<text x="601" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="622" y="86" font-size="14.5" font-weight="700" fill="#2563EB">历史消息 · 每步重新裁剪（分层压缩）</text>
+<text x="622" y="102" font-size="11.5" fill="#7C8BA1">阶段标记 compaction_stage：none → tool_results → step_summary</text>
+<rect x="592" y="114" width="860" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="601" y="125" width="4.5" height="30" rx="2.25" fill="#2563EB"/>
+<text x="615" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">① 工具结果截断</text>
+<text x="615" y="154.2" font-size="10.6" fill="#64748B">超限只保留首尾，插入 [tool output compacted: N characters]</text>
+<rect x="592" y="176" width="860" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="601" y="187" width="4.5" height="30" rx="2.25" fill="#2563EB"/>
+<text x="615" y="199.0" font-size="13.2" font-weight="700" fill="#1F2937">② 滚动摘要旧前缀</text>
+<text x="615" y="216.2" font-size="10.6" fill="#64748B">保留近期约 working/2，摘要写 kv，校验非空/≤24k/有词项重叠</text>
+<rect x="592" y="238" width="860" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="601" y="249" width="4.5" height="30" rx="2.25" fill="#2563EB"/>
+<text x="615" y="261.0" font-size="13.2" font-weight="700" fill="#1F2937">③ 按用户轮次丢弃最早消息</text>
+<text x="615" y="278.2" font-size="10.6" fill="#64748B">不拆散 assistant tool_call 与对应 tool 消息</text>
+<rect x="592" y="300" width="860" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="601" y="311" width="4.5" height="30" rx="2.25" fill="#2563EB"/>
+<text x="615" y="323.0" font-size="13.2" font-weight="700" fill="#1F2937">④ 校验 ≤ max_input</text>
+<text x="615" y="340.2" font-size="10.6" fill="#64748B">仍超限抛错，防止静默超窗</text>
+<line x1="760" y1="368" x2="760" y2="392" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<linearGradient id="g10" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F4FDF9"/><stop offset="1" stop-color="#E6F8F0"/></linearGradient>
+<rect x="28" y="396" width="1444" height="148" rx="24" fill="url(#g10)" stroke="#B4E5D0" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="410" width="26" height="26" rx="9" fill="#0E9F6E"/>
+<text x="57" y="427.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="78" y="426" font-size="14.5" font-weight="700" fill="#0E9F6E">输入预算计算 · 每步独立计算</text>
+<text x="78" y="442" font-size="11.5" fill="#7C8BA1">max_input → working_input → 工具结果预算</text>
+<rect x="48.0" y="454" width="269.6" height="74" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57.0" y="465" width="4.5" height="52" rx="2.25" fill="#0E9F6E"/>
+<text x="71.0" y="477.0" font-size="13.2" font-weight="700" fill="#1F2937">上下文窗口</text>
+<text x="71.0" y="494.2" font-size="10.4" fill="#64748B">qwen 131072 · claude 200000</text>
+<text x="71.0" y="508.59999999999997" font-size="10.4" fill="#64748B">gpt 128000 · deepseek 64000</text>
+<rect x="331.6" y="454" width="269.6" height="74" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="340.6" y="465" width="4.5" height="52" rx="2.25" fill="#0E9F6E"/>
+<text x="354.6" y="477.0" font-size="13.2" font-weight="700" fill="#1F2937">max_input</text>
+<text x="354.6" y="494.2" font-size="10.4" fill="#64748B">max(8192, min(window-8192,</text>
+<text x="354.6" y="508.59999999999997" font-size="10.4" fill="#64748B">window*0.78))</text>
+<rect x="615.2" y="454" width="269.6" height="74" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="624.2" y="465" width="4.5" height="52" rx="2.25" fill="#0E9F6E"/>
+<text x="638.2" y="477.0" font-size="13.2" font-weight="700" fill="#1F2937">working_input</text>
+<text x="638.2" y="494.2" font-size="10.4" fill="#64748B">max(4096, max_input*0.86)</text>
+<text x="638.2" y="508.59999999999997" font-size="10.4" fill="#64748B">再扣工具声明 token</text>
+<rect x="898.8000000000001" y="454" width="269.6" height="74" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="907.8000000000001" y="465" width="4.5" height="52" rx="2.25" fill="#0E9F6E"/>
+<text x="921.8000000000001" y="477.0" font-size="13.2" font-weight="700" fill="#1F2937">工具结果预算</text>
+<text x="921.8000000000001" y="494.2" font-size="10.4" fill="#64748B">working 的 25%</text>
+<text x="921.8000000000001" y="508.59999999999997" font-size="10.4" fill="#64748B">（下限 2048）</text>
+<rect x="1182.4" y="454" width="269.6" height="74" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="1191.4" y="465" width="4.5" height="52" rx="2.25" fill="#0E9F6E"/>
+<text x="1205.4" y="477.0" font-size="13.2" font-weight="700" fill="#1F2937">Token 估算</text>
+<text x="1205.4" y="494.2" font-size="10.4" fill="#64748B">ASCII/4 + 非 ASCII + 4</text>
+<text x="1205.4" y="508.59999999999997" font-size="10.4" fill="#64748B">消息 +6 · tool_calls 计入</text>
+<line x1="760" y1="544" x2="760" y2="568" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<linearGradient id="g11" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F3FBFE"/><stop offset="1" stop-color="#E6F6FC"/></linearGradient>
+<rect x="28" y="572" width="1444" height="132" rx="24" fill="url(#g11)" stroke="#B4DFEE" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="586" width="26" height="26" rx="9" fill="#0B8DB3"/>
+<text x="57" y="603.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="78" y="602" font-size="14.5" font-weight="700" fill="#0B8DB3">输出与观测</text>
+<text x="78" y="618" font-size="11.5" fill="#7C8BA1">裁剪结果只影响模型视图，原始会话与工具记录保持完整</text>
+<rect x="48.0" y="630" width="457.3333333333333" height="58" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57.0" y="641" width="4.5" height="36" rx="2.25" fill="#0B8DB3"/>
+<text x="71.0" y="653.0" font-size="13.2" font-weight="700" fill="#1F2937">最终模型输入</text>
+<text x="71.0" y="670.2" font-size="10.6" fill="#64748B">system + 裁剪后的历史 → 模型请求</text>
+<rect x="521.3333333333333" y="630" width="457.3333333333333" height="58" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="530.3333333333333" y="641" width="4.5" height="36" rx="2.25" fill="#0B8DB3"/>
+<text x="544.3333333333333" y="653.0" font-size="13.2" font-weight="700" fill="#1F2937">context_prepared 事件</text>
+<text x="544.3333333333333" y="670.2" font-size="10.6" fill="#64748B">预算分项 · 压缩阶段 · 前后工具结果 token</text>
+<rect x="994.6666666666666" y="630" width="457.3333333333333" height="58" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="1003.6666666666666" y="641" width="4.5" height="36" rx="2.25" fill="#0B8DB3"/>
+<text x="1017.6666666666666" y="653.0" font-size="13.2" font-weight="700" fill="#1F2937">Trace 可视化</text>
+<text x="1017.6666666666666" y="670.2" font-size="10.6" fill="#64748B">前端运行页展示分项 token 与压缩阶段</text>
+<text x="760" y="736" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">例：单轮 shell 输出 120k 字符 → 截断为首尾各 8k + 压缩标记；仍超预算 → 旧前缀摘要 + 近期保留；再超 → 丢弃最早用户轮次</text>
+<text x="760" y="762" font-size="12" fill="#94A3B8" text-anchor="middle" font-weight="400">恢复时：检查点中的 model_messages 作为起点，下一轮重新走 prepare_step，摘要沿用 kv 中已保存的版本</text>
+</svg>

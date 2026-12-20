@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="600" viewBox="0 0 1520 600" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+<defs>
+  <filter id="shadowCard" x="-20%" y="-30%" width="140%" height="170%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#0F172A" flood-opacity="0.10"/>
+  </filter>
+  <filter id="shadowBox" x="-6%" y="-8%" width="112%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+  </filter>
+  <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#8FA3BF"/>
+  </marker>
+  <marker id="arrowHeadSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#B6C4D8"/>
+  </marker>
+</defs>
+<rect width="1520" height="600" fill="#FFFFFF"/>
+<circle cx="33" cy="30" r="5" fill="#2563EB"/>
+<text x="43" y="34" font-size="12" fill="#5B6B82">桌面端 / 接入</text>
+<circle cx="137.4" cy="30" r="5" fill="#0E9F6E"/>
+<text x="147.4" y="34" font-size="12" fill="#5B6B82">Host 编排</text>
+<circle cx="223.32" cy="30" r="5" fill="#6D4AE0"/>
+<text x="233.32" y="34" font-size="12" fill="#5B6B82">执行内核</text>
+<circle cx="301.32" cy="30" r="5" fill="#C97A0A"/>
+<text x="311.32" y="34" font-size="12" fill="#5B6B82">Harness 治理</text>
+<circle cx="407.4" cy="30" r="5" fill="#0B8DB3"/>
+<text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
+<circle cx="497.4" cy="30" r="5" fill="#D64550"/>
+<text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">桌面操作 · 观察-行动循环与停滞守卫</text>
+<linearGradient id="g41" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FAF8FF"/><stop offset="1" stop-color="#F1EBFF"/></linearGradient>
+<rect x="28" y="56" width="1444" height="178" rx="24" fill="url(#g41)" stroke="#D5C8F8" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="70" width="26" height="26" rx="9" fill="#6D4AE0"/>
+<text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#6D4AE0">观察 → 行动循环</text>
+<text x="78" y="102" font-size="11.5" fill="#7C8BA1">先 observe 拿 observation，再基于元素引用操作</text>
+<rect x="48.0" y="114" width="264.8" height="104" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57.0" y="125" width="4.5" height="82" rx="2.25" fill="#6D4AE0"/>
+<text x="71.0" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">① computer_observe</text>
+<text x="71.0" y="154.2" font-size="10.8" fill="#64748B">截图 + 元素树</text>
+<text x="71.0" y="169.0" font-size="10.8" fill="#64748B">生成 observation_id</text>
+<line x1="312.8" y1="166" x2="328.8" y2="166" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="332.8" y="114" width="264.8" height="104" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="341.8" y="125" width="4.5" height="82" rx="2.25" fill="#6D4AE0"/>
+<text x="355.8" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">② 选择元素</text>
+<text x="355.8" y="154.2" font-size="10.8" fill="#64748B">基于元素引用定位</text>
+<text x="355.8" y="169.0" font-size="10.8" fill="#64748B">不盲点坐标</text>
+<line x1="597.6" y1="166" x2="613.6" y2="166" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="617.6" y="114" width="264.8" height="104" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="626.6" y="125" width="4.5" height="82" rx="2.25" fill="#6D4AE0"/>
+<text x="640.6" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">③ 动作</text>
+<text x="640.6" y="154.2" font-size="10.8" fill="#64748B">click / type / key /</text>
+<text x="640.6" y="169.0" font-size="10.8" fill="#64748B">scroll / open_app …</text>
+<line x1="882.4000000000001" y1="166" x2="898.4000000000001" y2="166" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="902.4000000000001" y="114" width="264.8" height="104" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="911.4000000000001" y="125" width="4.5" height="82" rx="2.25" fill="#6D4AE0"/>
+<text x="925.4000000000001" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">④ 校验</text>
+<text x="925.4000000000001" y="154.2" font-size="10.8" fill="#64748B">动作必须携带最新</text>
+<text x="925.4000000000001" y="169.0" font-size="10.8" fill="#64748B">observation_id，否则 stale</text>
+<line x1="1167.2" y1="166" x2="1183.2" y2="166" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="1187.2" y="114" width="264.8" height="104" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="1196.2" y="125" width="4.5" height="82" rx="2.25" fill="#6D4AE0"/>
+<text x="1210.2" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">⑤ 再观察</text>
+<text x="1210.2" y="154.2" font-size="10.8" fill="#64748B">画面变化指纹</text>
+<text x="1210.2" y="169.0" font-size="10.8" fill="#64748B">判断是否推进</text>
+<line x1="760" y1="234" x2="760" y2="258" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<linearGradient id="g42" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFFBF3"/><stop offset="1" stop-color="#FEF2DF"/></linearGradient>
+<rect x="28" y="262" width="700" height="258" rx="24" fill="url(#g42)" stroke="#F5D9AE" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="276" width="26" height="26" rx="9" fill="#C97A0A"/>
+<text x="57" y="293.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="78" y="292" font-size="14.5" font-weight="700" fill="#C97A0A">独占与安全边界</text>
+<text x="78" y="308" font-size="11.5" fill="#7C8BA1">电脑操作需要人工许可与独占租约</text>
+<rect x="48" y="320" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="331" width="4.5" height="18" rx="2.25" fill="#C97A0A"/>
+<text x="71" y="344.8" font-size="13.2" font-weight="700" fill="#1F2937">独占</text>
+<text x="695" y="344.8" font-size="10.6" fill="#64748B" text-anchor="end">文件锁租约，同一时刻只允许一个会话操作电脑</text>
+<rect x="48" y="368" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="379" width="4.5" height="18" rx="2.25" fill="#C97A0A"/>
+<text x="71" y="392.8" font-size="13.2" font-weight="700" fill="#1F2937">会话校验</text>
+<text x="695" y="392.8" font-size="10.6" fill="#64748B" text-anchor="end">session_id 防止不同会话串台</text>
+<rect x="48" y="416" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="427" width="4.5" height="18" rx="2.25" fill="#C97A0A"/>
+<text x="71" y="440.8" font-size="13.2" font-weight="700" fill="#1F2937">审批</text>
+<text x="695" y="440.8" font-size="10.6" fill="#64748B" text-anchor="end">除 observe / open_app / focus_app 外需审批</text>
+<rect x="48" y="464" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="475" width="4.5" height="18" rx="2.25" fill="#C97A0A"/>
+<text x="71" y="488.8" font-size="13.2" font-weight="700" fill="#1F2937">平台</text>
+<text x="695" y="488.8" font-size="10.6" fill="#64748B" text-anchor="end">仅 macOS 启用，Swift helper 经 stdio JSON 通信</text>
+<linearGradient id="g43" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFF6F6"/><stop offset="1" stop-color="#FEEAEC"/></linearGradient>
+<rect x="756" y="262" width="716" height="258" rx="24" fill="url(#g43)" stroke="#F5C4C8" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="772" y="276" width="26" height="26" rx="9" fill="#D64550"/>
+<text x="785" y="293.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="806" y="292" font-size="14.5" font-weight="700" fill="#D64550">停滞守卫 · ComputerStagnationGuard</text>
+<text x="806" y="308" font-size="11.5" fill="#7C8BA1">避免无效循环耗尽预算</text>
+<rect x="776" y="320" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="331" width="4.5" height="18" rx="2.25" fill="#D64550"/>
+<text x="799" y="344.8" font-size="13.2" font-weight="700" fill="#1F2937">连续失败</text>
+<text x="1439" y="344.8" font-size="10.6" fill="#64748B" text-anchor="end">同一错误码连续 3 次 → computer_stagnation</text>
+<rect x="776" y="368" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="379" width="4.5" height="18" rx="2.25" fill="#D64550"/>
+<text x="799" y="392.8" font-size="13.2" font-weight="700" fill="#1F2937">画面不变</text>
+<text x="1439" y="392.8" font-size="10.6" fill="#64748B" text-anchor="end">动作后连续 3 次观察指纹相同 → 停止</text>
+<rect x="776" y="416" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="427" width="4.5" height="18" rx="2.25" fill="#D64550"/>
+<text x="799" y="440.8" font-size="13.2" font-weight="700" fill="#1F2937">指纹内容</text>
+<text x="1439" y="440.8" font-size="10.6" fill="#64748B" text-anchor="end">active_app + windows + elements 的结构化哈希</text>
+<rect x="776" y="464" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="475" width="4.5" height="18" rx="2.25" fill="#D64550"/>
+<text x="799" y="488.8" font-size="13.2" font-weight="700" fill="#1F2937">连续观察</text>
+<text x="1439" y="488.8" font-size="10.6" fill="#64748B" text-anchor="end">只观察不动作不计入停滞</text>
+<text x="760" y="550" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">观察结果作为证据保存；截图存放在数据目录 screenshots，前端运行页可查看</text>
+</svg>

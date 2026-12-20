@@ -1,0 +1,15 @@
+# Ovi-Agent (Java) — RSI 评测镜像（一次性、无网络、只读、仅管道交换模型消息）
+FROM maven:3.9-eclipse-temurin-17 AS backend
+WORKDIR /build
+COPY pom.xml ./
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q -DskipTests package
+
+FROM eclipse-temurin:17-jre-jammy
+ENV HOME=/tmp \
+    JAVA_OPTS="-Xms64m -Xmx320m -XX:+UseSerialGC"
+WORKDIR /app
+COPY --from=backend /build/target/ovi-agent-host.jar /app/ovi-agent-host.jar
+USER 10001:10001
+CMD ["sh", "-c", "exec java $JAVA_OPTS -jar /app/ovi-agent-host.jar skill-worker"]

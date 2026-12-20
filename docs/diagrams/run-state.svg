@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="690" viewBox="0 0 1520 690" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+<defs>
+  <filter id="shadowCard" x="-20%" y="-30%" width="140%" height="170%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#0F172A" flood-opacity="0.10"/>
+  </filter>
+  <filter id="shadowBox" x="-6%" y="-8%" width="112%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+  </filter>
+  <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#8FA3BF"/>
+  </marker>
+  <marker id="arrowHeadSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#B6C4D8"/>
+  </marker>
+</defs>
+<rect width="1520" height="690" fill="#FFFFFF"/>
+<circle cx="33" cy="30" r="5" fill="#2563EB"/>
+<text x="43" y="34" font-size="12" fill="#5B6B82">桌面端 / 接入</text>
+<circle cx="137.4" cy="30" r="5" fill="#0E9F6E"/>
+<text x="147.4" y="34" font-size="12" fill="#5B6B82">Host 编排</text>
+<circle cx="223.32" cy="30" r="5" fill="#6D4AE0"/>
+<text x="233.32" y="34" font-size="12" fill="#5B6B82">执行内核</text>
+<circle cx="301.32" cy="30" r="5" fill="#C97A0A"/>
+<text x="311.32" y="34" font-size="12" fill="#5B6B82">Harness 治理</text>
+<circle cx="407.4" cy="30" r="5" fill="#0B8DB3"/>
+<text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
+<circle cx="497.4" cy="30" r="5" fill="#D64550"/>
+<text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">Run 状态机 · 检查点与恢复</text>
+<linearGradient id="g23" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
+<rect x="28" y="56" width="720" height="312" rx="24" fill="url(#g23)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
+<text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">Run 状态与流转</text>
+<text x="78" y="102" font-size="11.5" fill="#7C8BA1">pending → running → 终态；恢复创建新 Run 而非复活旧 Run</text>
+<rect x="48" y="114" width="680" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="125" width="4.5" height="30" rx="2.25" fill="#475569"/>
+<text x="71" y="137" font-size="14" font-weight="700" fill="#1F2937">pending</text>
+<text x="71" y="155" font-size="11" fill="#64748B">已创建，等待执行</text>
+<rect x="48" y="176" width="680" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="187" width="4.5" height="30" rx="2.25" fill="#2563EB"/>
+<text x="71" y="199" font-size="14" font-weight="700" fill="#1F2937">running</text>
+<text x="71" y="217" font-size="11" fill="#64748B">执行循环中，持续保存检查点</text>
+<rect x="48" y="238" width="680" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="249" width="4.5" height="30" rx="2.25" fill="#0E9F6E"/>
+<text x="71" y="261" font-size="14" font-weight="700" fill="#1F2937">completed</text>
+<text x="71" y="279" font-size="11" fill="#64748B">模型不再调用工具，正常结束</text>
+<rect x="48" y="300" width="680" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="311" width="4.5" height="30" rx="2.25" fill="#D64550"/>
+<text x="71" y="323" font-size="14" font-weight="700" fill="#1F2937">failed / cancelled / interrupted</text>
+<text x="71" y="341" font-size="11" fill="#64748B">异常 / 取消 / 主动中断（保留检查点）</text>
+<linearGradient id="g24" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F3FBFE"/><stop offset="1" stop-color="#E6F6FC"/></linearGradient>
+<rect x="772" y="56" width="700" height="312" rx="24" fill="url(#g24)" stroke="#B4DFEE" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="788" y="70" width="26" height="26" rx="9" fill="#0B8DB3"/>
+<text x="801" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="822" y="86" font-size="14.5" font-weight="700" fill="#0B8DB3">检查点保存什么（state 字段）</text>
+<text x="822" y="102" font-size="11.5" fill="#7C8BA1">模型请求前 + 每轮工具执行后各保存一次</text>
+<rect x="792" y="114" width="660" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="801" y="125" width="4.5" height="30" rx="2.25" fill="#0B8DB3"/>
+<text x="815" y="137" font-size="14" font-weight="700" fill="#1F2937">model_messages</text>
+<text x="815" y="155" font-size="11" fill="#64748B">恢复时作为模型输入起点</text>
+<rect x="792" y="176" width="660" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="801" y="187" width="4.5" height="30" rx="2.25" fill="#0B8DB3"/>
+<text x="815" y="199" font-size="14" font-weight="700" fill="#1F2937">usage · model_calls</text>
+<text x="815" y="217" font-size="11" fill="#64748B">累计 token 与调用次数，继承预算</text>
+<rect x="792" y="238" width="660" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="801" y="249" width="4.5" height="30" rx="2.25" fill="#0B8DB3"/>
+<text x="815" y="261" font-size="14" font-weight="700" fill="#1F2937">next_step</text>
+<text x="815" y="279" font-size="11" fill="#64748B">下一步序号，跳过已完成步骤</text>
+<rect x="792" y="300" width="660" height="52" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="801" y="311" width="4.5" height="30" rx="2.25" fill="#0B8DB3"/>
+<text x="815" y="323" font-size="14" font-weight="700" fill="#1F2937">activated_tools · plan_task_id</text>
+<text x="815" y="341" font-size="11" fill="#64748B">已激活工具与计划任务引用</text>
+<text x="760" y="396" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">终态中的 failed / cancelled / interrupted 若存在检查点，可经 run.recover 恢复</text>
+<line x1="760" y1="400" x2="760" y2="418" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<linearGradient id="g25" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F4FDF9"/><stop offset="1" stop-color="#E6F8F0"/></linearGradient>
+<rect x="28" y="422" width="1444" height="170" rx="24" fill="url(#g25)" stroke="#B4E5D0" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="436" width="26" height="26" rx="9" fill="#0E9F6E"/>
+<text x="57" y="453.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="78" y="452" font-size="14.5" font-weight="700" fill="#0E9F6E">恢复边界 · run.recover 做了什么</text>
+<text x="78" y="468" font-size="11.5" fill="#7C8BA1">校验 → 创建新 Run → 克隆检查点 → 从 next_step 继续</text>
+<rect x="48.0" y="480" width="264.8" height="96" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57.0" y="491" width="4.5" height="74" rx="2.25" fill="#0E9F6E"/>
+<text x="71.0" y="503.0" font-size="13.2" font-weight="700" fill="#1F2937">① 校验</text>
+<text x="71.0" y="520.2" font-size="10.6" fill="#64748B">status ∈ failed /</text>
+<text x="71.0" y="534.8000000000001" font-size="10.6" fill="#64748B">cancelled / interrupted</text>
+<line x1="312.8" y1="528" x2="328.8" y2="528" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="332.8" y="480" width="264.8" height="96" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="341.8" y="491" width="4.5" height="74" rx="2.25" fill="#0E9F6E"/>
+<text x="355.8" y="503.0" font-size="13.2" font-weight="700" fill="#1F2937">② 读取检查点</text>
+<text x="355.8" y="520.2" font-size="10.6" fill="#64748B">checkpoints 表按 run_id</text>
+<text x="355.8" y="534.8000000000001" font-size="10.6" fill="#64748B">取最新状态</text>
+<line x1="597.6" y1="528" x2="613.6" y2="528" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="617.6" y="480" width="264.8" height="96" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="626.6" y="491" width="4.5" height="74" rx="2.25" fill="#0E9F6E"/>
+<text x="640.6" y="503.0" font-size="13.2" font-weight="700" fill="#1F2937">③ 创建新 Run</text>
+<text x="640.6" y="520.2" font-size="10.6" fill="#64748B">recovered_from_run_id</text>
+<text x="640.6" y="534.8000000000001" font-size="10.6" fill="#64748B">指向旧 Run</text>
+<line x1="882.4000000000001" y1="528" x2="898.4000000000001" y2="528" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="902.4000000000001" y="480" width="264.8" height="96" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="911.4000000000001" y="491" width="4.5" height="74" rx="2.25" fill="#0E9F6E"/>
+<text x="925.4000000000001" y="503.0" font-size="13.2" font-weight="700" fill="#1F2937">④ 克隆状态</text>
+<text x="925.4000000000001" y="520.2" font-size="10.6" fill="#64748B">model_messages / usage /</text>
+<text x="925.4000000000001" y="534.8000000000001" font-size="10.6" fill="#64748B">next_step / activated_tools</text>
+<line x1="1167.2" y1="528" x2="1183.2" y2="528" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="1187.2" y="480" width="264.8" height="96" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="1196.2" y="491" width="4.5" height="74" rx="2.25" fill="#0E9F6E"/>
+<text x="1210.2" y="503.0" font-size="13.2" font-weight="700" fill="#1F2937">⑤ 继续执行</text>
+<text x="1210.2" y="520.2" font-size="10.6" fill="#64748B">从 next_step 继续</text>
+<text x="1210.2" y="534.8000000000001" font-size="10.6" fill="#64748B">沿用预算与模型调用数</text>
+<text x="760" y="622" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">不能恢复的情况：Run 未跑到任何检查点、检查点缺失、或状态不是上述三种终态</text>
+<text x="760" y="648" font-size="12" fill="#94A3B8" text-anchor="middle" font-weight="400">自动化场景：服务重启时已运行的自动化 Run 标 interrupted 不重放；尚未开始的 pending Run 恢复一次</text>
+</svg>

@@ -1,0 +1,42 @@
+# Java / Maven
+backend-java/target/
+backend-java/.ovi-agent-java/
+backend-java/workspace/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Native Swift build
+native/macos-computer-helper/.build/
+
+# Node / Electron
+desktop/node_modules/
+desktop/dist/
+desktop/dist-electron/
+desktop/.vite/
+desktop/.tmpdir/
+desktop/.npmcache/
+desktop/dist-new/
+desktop/dist-ovi/
+desktop/dist-check-*/
+
+# Python docs tooling
+scripts/__pycache__/
+*.pyc
+.venv/
+
+# Local runtime data
+.ovi-agent/
+.ovi-agent-java/
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.zip
+
+# Docs preview screenshots
+docs/_preview*.png
+
+# OS
+.DS_Store
+Thumbs.db

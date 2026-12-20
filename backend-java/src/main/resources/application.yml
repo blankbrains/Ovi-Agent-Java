@@ -1,0 +1,46 @@
+# 与 Python 版 ovi_agent/config.py 对齐的环境变量映射（OVI_AGENT_*）。
+# Java 版默认数据目录为 backend-java/.ovi-agent-java、数据库 ovi-agent-java.db，
+# 与 Python 版并存时互不干扰；仍可用 OVI_AGENT_DATA_DIR / OVI_AGENT_WORKSPACE_DIR 覆盖。
+server:
+  address: ${OVI_AGENT_HOST:127.0.0.1}
+  port: ${OVI_AGENT_PORT:8765}
+
+spring:
+  application:
+    name: ovi-agent-host
+  main:
+    banner-mode: off
+  servlet:
+    multipart:
+      enabled: false
+
+ovi-agent:
+  provider: ${OVI_AGENT_PROVIDER:openai}
+  model: ${OVI_AGENT_MODEL:gpt-4.1-mini}
+  api-key: ${OVI_AGENT_API_KEY:}
+  base-url: ${OVI_AGENT_BASE_URL:https://api.openai.com/v1}
+  memory-embedding-model: ${OVI_AGENT_MEMORY_EMBEDDING_MODEL:}
+  memory-embedding-base-url: ${OVI_AGENT_MEMORY_EMBEDDING_BASE_URL:https://api.openai.com/v1}
+  memory-embedding-api-key: ${OVI_AGENT_MEMORY_EMBEDDING_API_KEY:}
+  search-provider: ${OVI_AGENT_SEARCH_PROVIDER:auto}
+  tavily-api-key: ${OVI_AGENT_TAVILY_API_KEY:}
+  http-allow-private-network: ${OVI_AGENT_HTTP_ALLOW_PRIVATE_NETWORK:false}
+  data-dir: ${OVI_AGENT_DATA_DIR:.ovi-agent-java}
+  user-skills-dir: ${OVI_AGENT_USER_SKILLS_DIR:${user.home}/.ovi-agent/skills}
+  workspace-dir: ${OVI_AGENT_WORKSPACE_DIR:workspace}
+  web-dir: ${OVI_AGENT_WEB_DIR:}
+  allowed-origins: ${OVI_AGENT_ALLOWED_ORIGINS:http://localhost:8765,http://127.0.0.1:8765}
+  computer-enabled: ${OVI_AGENT_COMPUTER_ENABLED:false}
+  benchmark-container: ${OVI_AGENT_BENCHMARK_CONTAINER:false}
+  max-steps: ${OVI_AGENT_MAX_STEPS:12}
+  run-warning-tokens: ${OVI_AGENT_RUN_WARNING_TOKENS:80000}
+  run-finalization-tokens: ${OVI_AGENT_RUN_FINALIZATION_TOKENS:100000}
+  run-hard-tokens: ${OVI_AGENT_RUN_HARD_TOKENS:120000}
+  run-warning-model-calls: ${OVI_AGENT_RUN_WARNING_MODEL_CALLS:16}
+  run-finalization-model-calls: ${OVI_AGENT_RUN_FINALIZATION_MODEL_CALLS:20}
+  run-hard-model-calls: ${OVI_AGENT_RUN_HARD_MODEL_CALLS:24}
+
+logging:
+  level:
+    root: INFO
+    com.oviagent: INFO

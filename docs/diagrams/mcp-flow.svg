@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="600" viewBox="0 0 1520 600" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+<defs>
+  <filter id="shadowCard" x="-20%" y="-30%" width="140%" height="170%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#0F172A" flood-opacity="0.10"/>
+  </filter>
+  <filter id="shadowBox" x="-6%" y="-8%" width="112%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+  </filter>
+  <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#8FA3BF"/>
+  </marker>
+  <marker id="arrowHeadSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#B6C4D8"/>
+  </marker>
+</defs>
+<rect width="1520" height="600" fill="#FFFFFF"/>
+<circle cx="33" cy="30" r="5" fill="#2563EB"/>
+<text x="43" y="34" font-size="12" fill="#5B6B82">桌面端 / 接入</text>
+<circle cx="137.4" cy="30" r="5" fill="#0E9F6E"/>
+<text x="147.4" y="34" font-size="12" fill="#5B6B82">Host 编排</text>
+<circle cx="223.32" cy="30" r="5" fill="#6D4AE0"/>
+<text x="233.32" y="34" font-size="12" fill="#5B6B82">执行内核</text>
+<circle cx="301.32" cy="30" r="5" fill="#C97A0A"/>
+<text x="311.32" y="34" font-size="12" fill="#5B6B82">Harness 治理</text>
+<circle cx="407.4" cy="30" r="5" fill="#0B8DB3"/>
+<text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
+<circle cx="497.4" cy="30" r="5" fill="#D64550"/>
+<text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">MCP 接入 · 进程管理、工具发现与失败语义</text>
+<linearGradient id="g38" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
+<rect x="28" y="56" width="1444" height="178" rx="24" fill="url(#g38)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
+<text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">MCP 进程与调用</text>
+<text x="78" y="102" font-size="11.5" fill="#7C8BA1">与 shell 共用 SandboxSupervisor 校验</text>
+<rect x="48.0" y="114" width="264.8" height="104" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57.0" y="125" width="4.5" height="82" rx="2.25" fill="#2563EB"/>
+<text x="71.0" y="137.0" font-size="13.5" font-weight="700" fill="#1F2937">① 启动</text>
+<text x="71.0" y="154.5" font-size="10.8" fill="#64748B">读取 mcp.json 配置</text>
+<text x="71.0" y="169.3" font-size="10.8" fill="#64748B">SandboxSupervisor.prepare_launch</text>
+<line x1="312.8" y1="166" x2="328.8" y2="166" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="332.8" y="114" width="264.8" height="104" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="341.8" y="125" width="4.5" height="82" rx="2.25" fill="#2563EB"/>
+<text x="355.8" y="137.0" font-size="13.5" font-weight="700" fill="#1F2937">② 握手</text>
+<text x="355.8" y="154.5" font-size="10.8" fill="#64748B">initialize → initialized</text>
+<text x="355.8" y="169.3" font-size="10.8" fill="#64748B">tools/list 发现工具</text>
+<line x1="597.6" y1="166" x2="613.6" y2="166" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="617.6" y="114" width="264.8" height="104" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="626.6" y="125" width="4.5" height="82" rx="2.25" fill="#2563EB"/>
+<text x="640.6" y="137.0" font-size="13.5" font-weight="700" fill="#1F2937">③ 调用</text>
+<text x="640.6" y="154.5" font-size="10.8" fill="#64748B">tools/call</text>
+<text x="640.6" y="169.3" font-size="10.8" fill="#64748B">单 in-flight · 读取循环</text>
+<line x1="882.4000000000001" y1="166" x2="898.4000000000001" y2="166" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="902.4000000000001" y="114" width="264.8" height="104" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="911.4000000000001" y="125" width="4.5" height="82" rx="2.25" fill="#2563EB"/>
+<text x="925.4000000000001" y="137.0" font-size="13.5" font-weight="700" fill="#1F2937">④ 刷新</text>
+<text x="925.4000000000001" y="154.5" font-size="10.8" fill="#64748B">notifications/tools/</text>
+<text x="925.4000000000001" y="169.3" font-size="10.8" fill="#64748B">list_changed 异步刷新</text>
+<line x1="1167.2" y1="166" x2="1183.2" y2="166" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="1187.2" y="114" width="264.8" height="104" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="1196.2" y="125" width="4.5" height="82" rx="2.25" fill="#2563EB"/>
+<text x="1210.2" y="137.0" font-size="13.5" font-weight="700" fill="#1F2937">⑤ 失败</text>
+<text x="1210.2" y="154.5" font-size="10.8" fill="#64748B">重启进程但不重发调用</text>
+<text x="1210.2" y="169.3" font-size="10.8" fill="#64748B">明确结果不确定</text>
+<line x1="760" y1="234" x2="760" y2="258" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<linearGradient id="g39" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FAF8FF"/><stop offset="1" stop-color="#F1EBFF"/></linearGradient>
+<rect x="28" y="262" width="700" height="258" rx="24" fill="url(#g39)" stroke="#D5C8F8" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="276" width="26" height="26" rx="9" fill="#6D4AE0"/>
+<text x="57" y="293.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="78" y="292" font-size="14.5" font-weight="700" fill="#6D4AE0">工具命名与权限</text>
+<text x="78" y="308" font-size="11.5" fill="#7C8BA1">mcp__server__tool 形式暴露</text>
+<rect x="48" y="320" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="331" width="4.5" height="18" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="344.8" font-size="13.2" font-weight="700" fill="#1F2937">命名</text>
+<text x="695" y="344.8" font-size="10.6" fill="#64748B" text-anchor="end">mcp__&lt;server&gt;__&lt;tool&gt;，避免与内置工具冲突</text>
+<rect x="48" y="368" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="379" width="4.5" height="18" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="392.8" font-size="13.2" font-weight="700" fill="#1F2937">权限</text>
+<text x="695" y="392.8" font-size="10.6" fill="#64748B" text-anchor="end">allowed / human_approval / forbidden</text>
+<rect x="48" y="416" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="427" width="4.5" height="18" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="440.8" font-size="13.2" font-weight="700" fill="#1F2937">filesystem=host</text>
+<text x="695" y="440.8" font-size="10.6" fill="#64748B" text-anchor="end">强制走人工审批</text>
+<rect x="48" y="464" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="475" width="4.5" height="18" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="488.8" font-size="13.2" font-weight="700" fill="#1F2937">工具激活</text>
+<text x="695" y="488.8" font-size="10.6" fill="#64748B" text-anchor="end">经 tool_catalog 激活后才对模型可见</text>
+<linearGradient id="g40" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFF6F6"/><stop offset="1" stop-color="#FEEAEC"/></linearGradient>
+<rect x="756" y="262" width="716" height="258" rx="24" fill="url(#g40)" stroke="#F5C4C8" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="772" y="276" width="26" height="26" rx="9" fill="#D64550"/>
+<text x="785" y="293.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="806" y="292" font-size="14.5" font-weight="700" fill="#D64550">故障与边界</text>
+<text x="806" y="308" font-size="11.5" fill="#7C8BA1">宁可明确失败，不假装成功</text>
+<rect x="776" y="320" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="331" width="4.5" height="18" rx="2.25" fill="#D64550"/>
+<text x="799" y="344.8" font-size="13.2" font-weight="700" fill="#1F2937">调用失败</text>
+<text x="1439" y="344.8" font-size="10.6" fill="#64748B" text-anchor="end">不自动重试；返回结果不确定并提示人工确认</text>
+<rect x="776" y="368" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="379" width="4.5" height="18" rx="2.25" fill="#D64550"/>
+<text x="799" y="392.8" font-size="13.2" font-weight="700" fill="#1F2937">进程退出</text>
+<text x="1439" y="392.8" font-size="10.6" fill="#64748B" text-anchor="end">重启并重新握手，工具列表重新发现</text>
+<rect x="776" y="416" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="427" width="4.5" height="18" rx="2.25" fill="#D64550"/>
+<text x="799" y="440.8" font-size="13.2" font-weight="700" fill="#1F2937">环境变量</text>
+<text x="1439" y="440.8" font-size="10.6" fill="#64748B" text-anchor="end">只继承白名单变量 + 配置显式添加</text>
+<rect x="776" y="464" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="475" width="4.5" height="18" rx="2.25" fill="#D64550"/>
+<text x="799" y="488.8" font-size="13.2" font-weight="700" fill="#1F2937">网络</text>
+<text x="1439" y="488.8" font-size="10.6" fill="#64748B" text-anchor="end">可选域名白名单；非 macOS 隔离不可用则拒绝启动</text>
+<text x="760" y="550" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">MCP 与内置工具在 ToolExecutor 中走同一套检查顺序：benchmark → plan 白名单 → 可见性 → 审批 → 沙箱 → 执行</text>
+</svg>

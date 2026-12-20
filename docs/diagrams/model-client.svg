@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="590" viewBox="0 0 1520 590" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+<defs>
+  <filter id="shadowCard" x="-20%" y="-30%" width="140%" height="170%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#0F172A" flood-opacity="0.10"/>
+  </filter>
+  <filter id="shadowBox" x="-6%" y="-8%" width="112%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+  </filter>
+  <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#8FA3BF"/>
+  </marker>
+  <marker id="arrowHeadSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#B6C4D8"/>
+  </marker>
+</defs>
+<rect width="1520" height="590" fill="#FFFFFF"/>
+<circle cx="33" cy="30" r="5" fill="#2563EB"/>
+<text x="43" y="34" font-size="12" fill="#5B6B82">桌面端 / 接入</text>
+<circle cx="137.4" cy="30" r="5" fill="#0E9F6E"/>
+<text x="147.4" y="34" font-size="12" fill="#5B6B82">Host 编排</text>
+<circle cx="223.32" cy="30" r="5" fill="#6D4AE0"/>
+<text x="233.32" y="34" font-size="12" fill="#5B6B82">执行内核</text>
+<circle cx="301.32" cy="30" r="5" fill="#C97A0A"/>
+<text x="311.32" y="34" font-size="12" fill="#5B6B82">Harness 治理</text>
+<circle cx="407.4" cy="30" r="5" fill="#0B8DB3"/>
+<text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
+<circle cx="497.4" cy="30" r="5" fill="#D64550"/>
+<text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">模型客户端 · 三种协议、角色模型与流式用量</text>
+<linearGradient id="g56" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
+<rect x="28" y="56" width="1444" height="170" rx="24" fill="url(#g56)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
+<text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">ModelClient 支持的三种协议</text>
+<text x="78" y="102" font-size="11.5" fill="#7C8BA1">统一成同一份 ModelReply：content / reasoning / tool_calls / usage</text>
+<rect x="48.0" y="114" width="457.3333333333333" height="96" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57.0" y="125" width="4.5" height="74" rx="2.25" fill="#2563EB"/>
+<text x="71.0" y="137" font-size="14" font-weight="700" fill="#1F2937">OpenAI Chat Completions</text>
+<text x="71.0" y="155" font-size="11" fill="#64748B">SSE 流式；兼容 Qwen / DeepSeek 的</text>
+<text x="71.0" y="170" font-size="11" fill="#64748B">reasoning_content 与缓存字段</text>
+<rect x="521.3333333333333" y="114" width="457.3333333333333" height="96" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="530.3333333333333" y="125" width="4.5" height="74" rx="2.25" fill="#2563EB"/>
+<text x="544.3333333333333" y="137" font-size="14" font-weight="700" fill="#1F2937">OpenAI Responses API</text>
+<text x="544.3333333333333" y="155" font-size="11" fill="#64748B">api_style=responses</text>
+<text x="544.3333333333333" y="170" font-size="11" fill="#64748B">适用于新式 Responses 端点</text>
+<rect x="994.6666666666666" y="114" width="457.3333333333333" height="96" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="1003.6666666666666" y="125" width="4.5" height="74" rx="2.25" fill="#2563EB"/>
+<text x="1017.6666666666666" y="137" font-size="14" font-weight="700" fill="#1F2937">Anthropic Messages</text>
+<text x="1017.6666666666666" y="155" font-size="11" fill="#64748B">thinking delta 流式</text>
+<text x="1017.6666666666666" y="170" font-size="11" fill="#64748B">token 缓存命中与写入统计</text>
+<linearGradient id="g57" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FAF8FF"/><stop offset="1" stop-color="#F1EBFF"/></linearGradient>
+<rect x="28" y="252" width="640" height="286" rx="24" fill="url(#g57)" stroke="#D5C8F8" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="266" width="26" height="26" rx="9" fill="#6D4AE0"/>
+<text x="57" y="283.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="78" y="282" font-size="14.5" font-weight="700" fill="#6D4AE0">角色模型 · 可继承或单独配置</text>
+<text x="78" y="298" font-size="11.5" fill="#7C8BA1">键：reflection / maintenance / summary / skill_learning</text>
+<rect x="48" y="310" width="600" height="64" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="321" width="4.5" height="42" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="333.0" font-size="13.5" font-weight="700" fill="#1F2937">主模型</text>
+<text x="71" y="350.5" font-size="10.8" fill="#64748B">openai / qwen / deepseek / anthropic</text>
+<text x="71" y="365.3" font-size="10.8" fill="#64748B">base_url · api_key · model · temperature</text>
+<rect x="48" y="384" width="600" height="64" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="395" width="4.5" height="42" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="407.0" font-size="13.5" font-weight="700" fill="#1F2937">角色覆盖</text>
+<text x="71" y="424.5" font-size="10.8" fill="#64748B">未配置的角色继承主模型配置，</text>
+<text x="71" y="439.3" font-size="10.8" fill="#64748B">避免为每个辅助任务重复填写密钥</text>
+<rect x="48" y="458" width="600" height="64" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="469" width="4.5" height="42" rx="2.25" fill="#6D4AE0"/>
+<text x="71" y="481.0" font-size="13.5" font-weight="700" fill="#1F2937">安全校验</text>
+<text x="71" y="498.5" font-size="10.8" fill="#64748B">model_settings.test 不会把已保存密钥</text>
+<text x="71" y="513.3" font-size="10.8" fill="#64748B">发送给自定义端点，只做连通性验证</text>
+<linearGradient id="g58" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F4FDF9"/><stop offset="1" stop-color="#E6F8F0"/></linearGradient>
+<rect x="692" y="252" width="780" height="258" rx="24" fill="url(#g58)" stroke="#B4E5D0" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="708" y="266" width="26" height="26" rx="9" fill="#0E9F6E"/>
+<text x="721" y="283.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="742" y="282" font-size="14.5" font-weight="700" fill="#0E9F6E">流式解析与用量</text>
+<text x="742" y="298" font-size="11.5" fill="#7C8BA1">模型回复统一进入 ModelReply，再决定是否执行工具</text>
+<rect x="712" y="310" width="740" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="721" y="321" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
+<text x="735" y="334.8" font-size="13.2" font-weight="700" fill="#1F2937">流式增量</text>
+<text x="1439" y="334.8" font-size="10.6" fill="#64748B" text-anchor="end">assistant_delta / reasoning_delta 实时推送前端</text>
+<rect x="712" y="358" width="740" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="721" y="369" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
+<text x="735" y="382.8" font-size="13.2" font-weight="700" fill="#1F2937">工具调用解析</text>
+<text x="1439" y="382.8" font-size="10.6" fill="#64748B" text-anchor="end">按 tool_call_id 聚合，参数 JSON 解析后进入执行门</text>
+<rect x="712" y="406" width="740" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="721" y="417" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
+<text x="735" y="430.8" font-size="13.2" font-weight="700" fill="#1F2937">用量记录</text>
+<text x="1439" y="430.8" font-size="10.6" fill="#64748B" text-anchor="end">input / output / cache 写入 usage，参与预算三级判定</text>
+<rect x="712" y="454" width="740" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="721" y="465" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
+<text x="735" y="478.8" font-size="13.2" font-weight="700" fill="#1F2937">辅助调用</text>
+<text x="1439" y="478.8" font-size="10.6" fill="#64748B" text-anchor="end">摘要/记忆反思/维护/Skill 学习分别记 auxiliary_model_completed</text>
+<text x="760" y="570" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">Token 估算器用于请求前预算（不替代真实用量）；真实 usage 回填后写入 Run 累计并触发 warning / finalizing / exceeded</text>
+</svg>

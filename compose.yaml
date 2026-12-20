@@ -1,0 +1,24 @@
+services:
+  ovi_agent:
+    build: .
+    image: ovi-agent:java
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      OVI_AGENT_PROVIDER: ${OVI_AGENT_PROVIDER:-openai}
+      OVI_AGENT_MODEL: ${OVI_AGENT_MODEL:-gpt-4.1-mini}
+      OVI_AGENT_API_KEY: ${OVI_AGENT_API_KEY:-}
+      OVI_AGENT_BASE_URL: ${OVI_AGENT_BASE_URL:-https://api.openai.com/v1}
+      OVI_AGENT_MEMORY_EMBEDDING_MODEL: ${OVI_AGENT_MEMORY_EMBEDDING_MODEL:-}
+      OVI_AGENT_MEMORY_EMBEDDING_BASE_URL: ${OVI_AGENT_MEMORY_EMBEDDING_BASE_URL:-https://api.openai.com/v1}
+      OVI_AGENT_MEMORY_EMBEDDING_API_KEY: ${OVI_AGENT_MEMORY_EMBEDDING_API_KEY:-}
+    volumes:
+      - ovi-agent-java-data:/var/lib/ovi-agent/data
+      - ovi-agent-java-workspace:/var/lib/ovi-agent/workspace
+      - ovi-agent-java-skills:/var/lib/ovi-agent/skills
+    restart: unless-stopped
+
+volumes:
+  ovi-agent-java-data:
+  ovi-agent-java-workspace:
+  ovi-agent-java-skills:
