@@ -6,6 +6,8 @@
 >
 > 全文配 **30 张彩色分层架构图**（`docs/diagrams/*.svg`，每张图下面都有文字说明），其中 6 张是专门给新手的导览图（`beginner-*.svg`）。
 >
+> 关键机制在讲解的正文位置直接附上**核心源码节选**（标注 `com.oviagent.host.<包>.<类>`，只保留主干、`...` 表示省略），覆盖执行循环、三级预算、上下文压缩、模型流式调用、工具门禁、审批 HMAC、沙箱、检查点恢复、记忆检索与审核、自动化幂等认领、Skill RSI 统计门槛。
+>
 > 技术栈：Java 17、Spring Boot 3.5、sqlite-jdbc、SQLite schema v6（21 张表 + FTS5）、Electron 桌面端。
 
 ## 目录
@@ -505,6 +507,68 @@ baseSystem
 - **检查点必须在模型调用之前**：这样请求中途崩了，能从这个输入边界恢复。
 - **工具执行后要更新检查点**：这样「已经执行完的工具调用」不会在恢复时重跑。
 
+**对应代码（`executeRun` 主循环脊干，原文节选，`...` 表示省略）**：
+
+```java
+// Application.java · executeRun
+// 每轮固定按“预算检查 → 上下文准备 → 模型调用 → 工具执行 → 检查点”推进。
+for (steps = startStep; steps <= settings.getMaxSteps(); steps++) {
+    // ① 预算检查：超限立刻停止；warning 发事件；finalizing 进入无工具收尾
+    RuntimePolicy.BudgetDecision budgetDecision = runBudget.evaluate(total, modelCalls);
+    if (budgetDecision.exceeded()) {
+        throw new RuntimePolicy.RuntimePolicyError("Run budget exceeded by " + budgetDecision.reason, "run_budget");
+    }
+    boolean forceFinal = budgetDecision.shouldFinalize();
+    List<List<Map<String, Object>>> toolDefs = tools.toolDefinitions(mode);
+    List<Map<String, Object>> baseTools = new ArrayList<>(toolDefs.get(0));
+    List<Map<String, Object>> extraTools = new ArrayList<>(toolDefs.get(1));
+    if (forceFinal) {                       // 收尾轮：收回工具声明 + 追加“不要调工具”的系统指令
+        baseTools = new ArrayList<>();
+        extraTools = new ArrayList<>();
+    }
+    Map<String, Object> finalInstruction = mapOf("role", "system", "content",
+            "The run budget is closing. Return the best truthful final answer now. Do not call tools. ...");
+    ContextManager.ContextDecision stepContext = contextManager.prepareStep(modelMessages, provider, modelName,
+            toolSchemaTokens + (forceFinal ? estimator.countMessage(finalInstruction) : 0),
+            (source, previous) -> summarizeContext(source, previous, run));
+    ...
+    // ② 模型请求前存检查点（next_step=steps）：中断后可从这个输入边界重放
+    Map<String, Object> checkpointState = new LinkedHashMap<>();
+    checkpointState.put("model_messages", modelMessages);
+    checkpointState.put("usage", total);
+    checkpointState.put("next_step", steps);
+    checkpointState.put("plan_task_id", planTaskId);
+    checkpointState.put("activated_tools", activated);
+    checkpointState.put("model_calls", modelCalls);
+    checkpoints.save(runId, conversationId, steps, checkpointState);
+    // ③ 模型调用 + 累加 usage + 调用后再检查一次预算
+    ModelClient.ModelReply reply = model.complete(requestMessages, extraTools, baseTools, onTextDelta, onReasoningDelta);
+    modelCalls += 1;
+    for (String key : new ArrayList<>(total.keySet())) {
+        total.put(key, RuntimePolicy.intVal(total.get(key)) + RuntimePolicy.intVal(reply.usage.get(key)));
+    }
+    ...
+    if (reply.toolCalls.isEmpty()) {
+        finalContent = reply.content == null ? "" : reply.content;
+        completedLoop = true;
+        break;
+    }
+    // ④ 逐个执行工具（同一轮不并行）：写 tool 消息、事件、证据
+    for (Map<String, Object> call : reply.toolCalls) {
+        output = tools.execute(runId, str(call.get("name")), Json.toMap(call.get("arguments")),
+                str(call.get("id")), mode);
+        Map<String, Object> toolMessage = new LinkedHashMap<>();
+        toolMessage.put("role", "tool");
+        toolMessage.put("content", (output == null || output.isEmpty())
+                ? (error == null ? "" : error) : output);     // 空输出必须 ""，不能 null
+        ...
+    }
+    // ⑤ 工具后的检查点（next_step=steps+1）：已执行完的工具不会在恢复时重跑
+    nextState.put("next_step", steps + 1);
+    checkpoints.save(runId, conversationId, steps, nextState);
+}
+```
+
 **一次真实的 trace 长什么样？**（来自实测，简化版）
 
 ```
@@ -534,6 +598,38 @@ step=2  model_request    request_sha256=14c5...   (多了 tool 结果)
 
 usage 归一化（含 OpenAI `cached_tokens`、`prompt_cache_hit_tokens`、Anthropic `cache_read` / `cache_creation`，输入总量把缓存 token 计入）。
 
+模型调用里最值得看的一段是 OpenAI Chat 的流式请求（`agent/ModelClient.java` 的 `streamChat`）：`stream_options.include_usage` 只有 DashScope 网关会拒绝，其它网关必须带上，否则流式响应的 usage 全是 0（实测踩过的坑）：
+
+```java
+// agent/ModelClient.java · streamChat
+Map<String, Object> requestBody = new LinkedHashMap<>(body);
+requestBody.put("stream", true);
+// 仅 DashScope 网关会拒绝 stream_options；其它 OpenAI 兼容网关保留以获取流式 usage。
+if (!baseUrl.toLowerCase(Locale.ROOT).contains("dashscope")) {
+    Map<String, Object> streamOptions = new LinkedHashMap<>();
+    streamOptions.put("include_usage", true);
+    requestBody.put("stream_options", streamOptions);
+}
+...
+String line;
+while ((line = reader.readLine()) != null) {
+    if (!line.startsWith("data:")) continue;          // SSE：逐行读 "data: {...}"
+    String raw = line.substring(5).strip();
+    if ("[DONE]".equals(raw)) break;
+    JsonNode chunk = Json.MAPPER.readTree(raw);
+    if (chunk.has("usage") && !chunk.get("usage").isNull() && chunk.get("usage").size() > 0) {
+        usage = chunk.get("usage");                   // 末尾的 usage chunk 没有 choices
+    }
+    JsonNode choices = chunk.path("choices");
+    if (!choices.isArray() || choices.isEmpty()) continue;
+    JsonNode content = choices.get(0).path("delta").get("content");
+    if (content != null && !content.isNull() && !content.asText().isEmpty()) {
+        textParts.add(content.asText());
+        if (onTextDelta != null) onTextDelta.accept(content.asText());
+    }
+}
+```
+
 ### 4. 长任务逐轮整理上下文
 
 见第九节。每步 `prepareStep` 先截断长工具结果，再超预算时摘要旧前缀并保留近期消息，最后才按用户轮次丢弃最早消息；任何阶段超 `max_input` 抛错。
@@ -548,6 +644,63 @@ usage 归一化（含 OpenAI `cached_tokens`、`prompt_cache_hit_tokens`、Anthr
 | 重复调用守卫 | 连续 3 轮相同工具调用签名 | `repeated_tool_call` 失败 |
 | 电脑停滞守卫 | 连续失败或画面指纹不变 3 次 | `computer_stagnation` 失败 |
 | 上下文上限 | 最终估算超 `max_input` | 抛 `IllegalArgumentException` |
+
+三级预算和重复调用守卫都写在 `core/RuntimePolicy.java` 里，逻辑很短、可以直接读：
+
+```java
+// core/RuntimePolicy.java · RunBudgetConfig / RunBudget.evaluate
+public static class RunBudgetConfig {
+    public int warningTokens = 80_000;
+    public int finalizationTokens = 100_000;
+    public int hardTokens = 120_000;
+    public int warningModelCalls = 16;
+    public int finalizationModelCalls = 20;
+    public int hardModelCalls = 24;
+
+    public RunBudgetConfig(int warningTokens, int finalizationTokens, int hardTokens,
+                           int warningModelCalls, int finalizationModelCalls, int hardModelCalls) {
+        if (!(0 < warningTokens && warningTokens < finalizationTokens && finalizationTokens < hardTokens)) {
+            throw new IllegalArgumentException("token budget thresholds must increase");
+        }
+        ...      // 模型调用阈值同样校验严格递增
+    }
+}
+
+public BudgetDecision evaluate(Map<String, Object> usage, int modelCalls) {
+    int tokens = intVal(usage == null ? null : usage.get("input_tokens"))
+            + intVal(usage == null ? null : usage.get("output_tokens"));
+    if (tokens >= config.hardTokens || modelCalls >= config.hardModelCalls) {
+        String reason = tokens >= config.hardTokens ? "tokens" : "model_calls";
+        return new BudgetDecision("exceeded", reason, tokens, modelCalls);       // → 抛错终止
+    }
+    if (tokens >= config.finalizationTokens || modelCalls >= config.finalizationModelCalls) {
+        return new BudgetDecision("finalizing", reason, tokens, modelCalls);     // → 无工具收尾轮
+    }
+    if (tokens >= config.warningTokens || modelCalls >= config.warningModelCalls) {
+        return new BudgetDecision("warning", reason, tokens, modelCalls);        // → 只发事件
+    }
+    return new BudgetDecision("normal", null, tokens, modelCalls);
+}
+
+// core/RuntimePolicy.java · RepeatedToolCallGuard.observe
+public void observe(List<Map<String, Object>> calls) {
+    List<Map<String, Object>> normalized = new ArrayList<>();
+    for (Map<String, Object> call : calls) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("name", call.get("name") == null ? "" : String.valueOf(call.get("name")));
+        Object args = call.get("arguments");
+        item.put("arguments", args instanceof Map ? args : new LinkedHashMap<>());
+        normalized.add(item);
+    }
+    String encoded = Json.dumps(sortKeysDeep(normalized));
+    String signature = sha256Hex(encoded);            // 参数键序无关的调用签名
+    if (signature.equals(lastSignature)) count += 1;
+    else { lastSignature = signature; count = 1; }
+    if (count >= limit) {                             // 默认 3 轮相同调用
+        throw new RuntimePolicyError("Repeated tool call loop detected: " + joined, "repeated_tool_call");
+    }
+}
+```
 
 ### 6. 中断恢复
 
@@ -600,7 +753,84 @@ benchmark 容器锁定工具集 → plan 模式白名单 → tool_catalog 激活
 
 未激活的工具会得到 `Tool X is not active; call tool_catalog first`；审批被拒返回 `Denied by user`。
 
-**为什么要「激活」而不是把所有工具都给模型？** 工具声明本身要占上下文（每份声明几十到几百 token），而且工具越多模型越容易选错。所以核心工具常驻，其余通过 `tool_catalog` 按能力检索后再激活。
+**对应代码（`agent/ToolExecutor.java` 的 `execute` 门禁顺序）**：先卡 benchmark / plan 白名单，再看工具是否可见（激活），最后才进入审批与执行：
+
+```java
+// agent/ToolExecutor.java · execute 与 activateTools
+public String execute(String runId, String name, Map<String, Object> arguments, String callId, String mode) {
+    // Plan 模式限制副作用；普通模式也必须先通过工具激活与审批门禁。
+    if (settings.isBenchmarkContainer() && !AgentTools.BENCHMARK_TOOLS.contains(name)) {
+        throw new SecurityException("Tool " + name + " is disabled during benchmark execution; ...");
+    }
+    if ("plan".equals(mode) && !AgentTools.PLAN_ALLOWED_TOOLS.contains(name) && !name.startsWith("computer_observe")) {
+        throw new SecurityException("Tool " + name + " is not available in plan mode");
+    }
+    if ("tool_catalog".equals(name)) return Json.dumps(activateTools(str(arguments.get("query")), mode));
+    Set<String> visible = new java.util.HashSet<>();
+    for (List<Map<String, Object>> group : toolDefinitions(mode)) {
+        for (Map<String, Object> definition : group) visible.add(AgentTools.functionName(definition));
+    }
+    if (!visible.contains(name)) {
+        throw new SecurityException("Tool " + name + " is not active; call tool_catalog first");
+    }
+    if (name.startsWith("mcp__")) {
+        String permission = mcp.permission(name);                 // human_approval / allowed / forbidden
+        if ("forbidden".equals(permission)) throw new SecurityException("MCP tool is forbidden by policy");
+        if ("human_approval".equals(permission)) {
+            Map<String, Object> args = new LinkedHashMap<>(arguments);
+            args.put("tool_name", name);
+            if (!approve.approve(runId, callId, args, "调用 MCP 工具 " + name)) return "Denied by user";
+        }
+        ...
+    }
+    switch (name) {
+        case "read_file" -> {
+            Path path = sandbox.resolve(str(arguments.get("path")), true);   // 路径沙箱
+            return Files.readString(path, StandardCharsets.UTF_8);
+        }
+        case "write_file" -> {
+            requireApproval(runId, callId, name, arguments, "写入工作区文件");
+            Path path = sandbox.resolve(str(arguments.get("path")));
+            Files.writeString(path, content, StandardCharsets.UTF_8);
+            return "Wrote " + content.getBytes(StandardCharsets.UTF_8).length + " bytes to " + path.getFileName();
+        }
+        case "shell" -> {
+            requireApproval(runId, callId, name, arguments, "执行本地命令");
+            List<String> argv = new ArrayList<>();
+            argv.addAll(splitCommand(command));        // 不经 shell 解释（benchmark 容器除外）
+            Sandbox.ProcessResult result = sandbox.run(argv.get(0), argv.subList(1, argv.size()), null, null,
+                    timeout, "workspace", "allowed");
+            return "exit_code=" + result.returncode + "\n" + output;
+        }
+        ...
+    }
+}
+```
+
+**为什么要「激活」而不是把所有工具都给模型？** 工具声明本身要占上下文（每份声明几十到几百 token），而且工具越多模型越容易选错。所以核心工具常驻，其余通过 `tool_catalog` 按能力检索后再激活（每次最多 8 个）：
+
+```java
+// agent/ToolExecutor.java · activateTools
+List<Map<String, Object>> options = new ArrayList<>(AgentTools.builtinToolDefinitions(mode));
+if (!"plan".equals(mode)) {
+    options.addAll(mcp.toolDefinitions());
+    options.addAll(computer.toolDefinitions());
+}
+List<Map<String, Object>> matches = new ArrayList<>();
+for (Map<String, Object> definition : options) {
+    String name = AgentTools.functionName(definition);
+    String searchable = (name + " " + (desc == null ? "" : desc)).toLowerCase(Locale.ROOT);
+    boolean matched = terms.isEmpty();
+    for (String term : terms) if (searchable.contains(term)) { matched = true; break; }
+    if (!"tool_catalog".equals(name) && matched) matches.add(definition);
+}
+List<Map<String, Object>> limited = matches.subList(0, Math.min(8, matches.size()));
+for (Map<String, Object> d : limited) {
+    String name = AgentTools.functionName(d);
+    chosen.add(name);
+    activatedTools.add(name);                 // 下一个模型步骤可见
+}
+```
 
 ![工具激活：tool_catalog 与按需可见工具](diagrams/tool-catalog.svg)
 
@@ -622,6 +852,88 @@ benchmark 容器锁定工具集 → plan 模式白名单 → tool_catalog 激活
 
 只有 macOS Keychain / Windows DPAPI 提供签名密钥；没有系统密钥链（例如 Linux 容器）时只允许 `once`。
 
+**对应代码（三步：规则判定 → 挂 `CompletableFuture` 等用户 → 回写规则并唤醒）**：
+
+```java
+// Application.java · requestApproval（工具执行前调用，阻塞直到用户决定）
+// 1) 先查 permission_rules：allow 直接放行，deny 直接拒绝，没有命中才进入待审批
+PermissionRules.PermissionVerdict verdict = permissionRules.evaluate(toolName, conversationId, runId, arguments);
+if ("allow".equals(verdict.effect)) return true;
+if ("deny".equals(verdict.effect)) return false;
+// 2) 落库 + 注册 future + 广播给桌面端（无签名密钥时只允许 once 作用域）
+approval.put("available_scopes", permissionRules.signingKey() != null
+        ? List.of("once", "run", "conversation", "global") : List.of("once"));
+db.execute("INSERT INTO approvals VALUES(?,?,?,?)", aid, Json.dumps(approval), "pending", stamp);
+CompletableFuture<Boolean> future = new CompletableFuture<>();
+approvalWaiters.put(aid, future);
+broadcast("approval.required", approval);
+try {
+    return future.get();          // ← Run 所在线程在这里阻塞，等 approval.approve / approval.deny 唤醒
+} finally {
+    approvalWaiters.remove(aid);
+}
+
+// Application.java · resolveApproval（approval.approve / approval.deny 的共同实现）
+if (!"pending".equals(approval.get("status"))) throw new RpcFault(-32001, "Approval is already resolved");
+if (!"once".equals(scope) && permissionRules.signingKey() == null) {
+    throw new RpcFault(-32001, "Persistent approval rules require an OS-protected signing key");
+}
+Map<String, Object> rule = null;
+if (!"once".equals(scope)) {
+    // Persistent decisions are bound to the exact tool arguments and the
+    // chosen scope; an edited command must be approved separately.
+    String scopeId = "run".equals(scope) ? str(approval.get("run_id"))
+            : "conversation".equals(scope) ? str(approval.get("conversation_id")) : "*";
+    rule = permissionRules.add(str(approval.getOrDefault("tool_name", "tool")), decision ? "allow" : "deny",
+            scope, scopeId, Json.toMap(approval.get("arguments")), ...);
+}
+...
+CompletableFuture<Boolean> waiter = approvalWaiters.get(aid);
+if (waiter != null && !waiter.isDone()) waiter.complete(decision);   // ← 唤醒挂起的 Run
+broadcast("approval.resolved", approval);
+```
+
+**HMAC 参数绑定（`core/PermissionRules.java`）**：规则库里不存明文参数，只存「规范化 JSON 的 HMAC」，匹配用常量时间比较；同时按作用域优先级 `run > conversation > global` 选最新命中规则：
+
+```java
+// core/PermissionRules.java · matcherFor / matches / evaluate
+public Map<String, Object> matcherFor(Map<String, Object> arguments) {
+    if (signingKey == null) throw new IllegalStateException("persistent permission signing key is unavailable");
+    // JSON 规范化后，字段顺序不同也能匹配；HMAC 避免持久化明文参数或易猜测的普通哈希。
+    String canonical = Json.dumps(sortKeys(arguments == null ? Map.of() : arguments));
+    Map<String, Object> matcher = new LinkedHashMap<>();
+    matcher.put("version", MATCHER_VERSION);
+    matcher.put("arguments_hmac", hmacSha256Hex(canonical));
+    return matcher;
+}
+
+private boolean matches(Map<String, Object> matcher, Map<String, Object> arguments) {
+    if (matcher == null || !(matcher.get("version") instanceof Number n) || n.intValue() != MATCHER_VERSION) return false;
+    if (!(matcher.get("arguments_hmac") instanceof String expected) || signingKey == null) return false;
+    String actual = String.valueOf(matcherFor(arguments).get("arguments_hmac"));
+    return MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8), actual.getBytes(StandardCharsets.UTF_8));
+}
+
+public PermissionVerdict evaluate(String toolName, String conversationId, String runId, Map<String, Object> arguments) {
+    List<Row> rows = db.fetchAll("SELECT * FROM permission_rules WHERE tool_name=? ORDER BY created_at DESC", toolName);
+    List<Row> candidates = new ArrayList<>();
+    List<Integer> priorities = new ArrayList<>();
+    for (Row row : rows) {
+        String scope = row.str("scope", ""), scopeId = row.str("scope_id", "");
+        if ("run".equals(scope) && !scopeId.equals(runId)) continue;
+        if ("conversation".equals(scope) && !scopeId.equals(conversationId == null ? "" : conversationId)) continue;
+        if (!matches(Json.toMap(Json.loads(row.str("matcher_json", "{}"), null)), arguments)) continue;
+        int priority = "global".equals(scope) ? 1 : "conversation".equals(scope) ? 2 : 3;
+        candidates.add(row);
+        priorities.add(priority);
+    }
+    if (candidates.isEmpty()) return new PermissionVerdict("ask", null);   // 无规则 = 待审批
+    // 优先采用范围更窄的规则；同一范围内采用最新规则。
+    ...
+    return new PermissionVerdict(selected.str("effect", "ask"), selected.str("id"));
+}
+```
+
 ![审批流：触发、判定与生命周期](diagrams/approval-flow.svg)
 
 *图：审批与权限：哪些工具触发审批 → `permissionRules` 判定与异步等待（HMAC 绑定完整参数、作用域优先级）→ 审批生命周期（挂起、广播、写规则、唤醒）*
@@ -636,6 +948,46 @@ benchmark 容器锁定工具集 → plan 模式白名单 → tool_catalog 激活
 
 > **新手常问**：为什么我在 Linux 容器里让模型跑 `shell` 会看到 `Workspace sandbox is unavailable on this platform; process was not started`？——因为 Linux 没有 Seatbelt，系统选择「拒绝执行」而不是「无沙箱裸跑」。这是设计行为，不是 bug。
 
+**对应代码（`core/Sandbox.java` 的三道关）**：
+
+```java
+// core/Sandbox.java · Sandbox.resolve —— 关 1：路径不能逃出工作区
+Path candidate = workspace.resolve(raw == null ? "" : raw).toAbsolutePath().normalize();
+if (Files.exists(candidate)) {
+    candidate = candidate.toRealPath();              // 折叠符号链接
+}
+if (!candidate.startsWith(workspace)) {
+    throw new SandboxError("Path escapes the workspace");
+}
+return candidate;
+
+// Sandbox.cleanEnvironment —— 关 2：子进程只继承环境变量白名单
+Map<String, String> env = new LinkedHashMap<>();
+for (Map.Entry<String, String> e : System.getenv().entrySet()) {
+    if (SAFE_ENV.contains(e.getKey().toUpperCase(Locale.ROOT))) env.put(e.getKey(), e.getValue());
+}
+for (Map.Entry<String, Object> e : additions.entrySet()) {
+    String name = String.valueOf(e.getKey());
+    if (name.isEmpty() || name.contains("=") || name.indexOf('\0') >= 0) {
+        throw new SandboxError("Invalid environment variable name: '" + name + "'");
+    }
+    env.put(name, ...);                              // 只额外接受显式传入的 env
+}
+
+// Sandbox.prepareLaunch —— 关 3：需要隔离时用 Seatbelt，非 macOS 直接拒绝
+Path working = (cwd == null ? workspace : cwd.toAbsolutePath().normalize());
+if (!working.startsWith(workspace)) throw new SandboxError("Process cwd escapes the workspace");
+if (!"host".equals(filesystem) || !"allowed".equals(network)) {
+    // 宿主机不支持隔离时直接拒绝，不能悄悄退化为裸执行。
+    if (!isDarwin()) {
+        throw new SandboxError("Workspace sandbox is unavailable on this platform; process was not started");
+    }
+    profilePath = seatbeltProfile(filesystem, network);       // deny default + 最小允许
+    command = List.of(sandboxExec, "-f", profilePath.toString(), ...);   // 经 /usr/bin/sandbox-exec -f
+}
+return new ProcessLaunch(command, working, cleanEnvironment(env), profilePath, backend);
+```
+
 ### 8. MCP 和电脑操作
 
 - `agent/McpManager`：`ProcessBuilder` 启动 MCP stdio 子进程（同样经 `Sandbox.prepareLaunch`），单 in-flight 请求（`synchronized` + 序号 + `CompletableFuture`），读线程处理响应与 `notifications/tools/list_changed` 触发后台刷新；调用失败不重放，重启后抛「outcome uncertain」；`permission` 对 `host` 文件系统强制 `human_approval`。
@@ -644,6 +996,35 @@ benchmark 容器锁定工具集 → plan 模式白名单 → tool_catalog 激活
 ### 9. 检查点与恢复
 
 见 4.3 / 12.2。`CheckpointStore` 用 `ON CONFLICT(run_id) DO UPDATE` 覆盖保存，`cloneForRecovery` 复制到新 Run 并写入 `recovered_from_run_id`。
+
+```java
+// Application.java · executeRun 中的两处保存点（同一个 state 结构，只差 next_step）
+checkpointState.put("model_messages", modelMessages);   // 模型请求前
+checkpointState.put("usage", total);
+checkpointState.put("next_step", steps);
+checkpointState.put("plan_task_id", planTaskId);
+checkpointState.put("activated_tools", activated);      // 已激活工具按名排序
+checkpointState.put("model_calls", modelCalls);
+checkpoints.save(runId, conversationId, steps, checkpointState);
+...
+nextState.put("model_messages", modelMessages);         // 工具执行后
+nextState.put("usage", total);
+nextState.put("next_step", steps + 1);
+checkpoints.save(runId, conversationId, steps, nextState);
+
+// core/CheckpointStore.java（整表只有一个主键 run_id，覆盖写）
+db.execute("INSERT INTO checkpoints(run_id,conversation_id,sequence,data_json,created_at,updated_at) "
+        + "VALUES(?,?,?,?,?,?) ON CONFLICT(run_id) DO UPDATE SET "
+        + "sequence=excluded.sequence,data_json=excluded.data_json,updated_at=excluded.updated_at", ...);
+
+public Map<String, Object> cloneForRecovery(String sourceRunId, String targetRunId) {
+    Map<String, Object> checkpoint = get(sourceRunId);
+    if (checkpoint == null) return null;
+    Map<String, Object> state = new LinkedHashMap<>(castMap(checkpoint.get("state")));
+    state.put("recovered_from_run_id", sourceRunId);    // 新 Run 的审计线索
+    return save(targetRunId, ..., state);
+}
+```
 
 ### 10. Harness 怎样防止运行无休止地跑
 
@@ -729,6 +1110,96 @@ per_tool_chars    = min(16000, max(4000 / 1000, ...))   # prepare / prepareStep 
 4. **超上限即报错**：`total > max_input` 抛 `IllegalArgumentException`，绝不静默截断。
 5. **每步可观测**：`context_prepared` 记录 `compaction_stage`、预算分项、前后工具结果 token、`dropped_messages`。
 
+#### 核心实现：`ContextManager.prepareStep`（`core/ContextManager.java`）
+
+四道闸门按顺序落在这一个函数里，原文节选（`...` 表示省略）：
+
+```java
+// core/ContextManager.java · ContextManager.prepareStep（每步模型调用前调用）
+int window = contextWindow(provider, model);                                    // qwen 131072
+int maxInput = Math.max(8_192, Math.min(window - reserveTokens, (int) (window * 0.78)));   // 102236
+int workingInput = Math.max(4_096, (int) (maxInput * 0.86));                    // 87922
+int available = workingInput - toolSchemaTokens;
+if (available <= 0) throw new IllegalArgumentException("tool schemas exceed the working input budget");
+int perToolChars = Math.min(toolResultChars, Math.max(1_000, (int) (available * 0.4) * 3));
+
+// 闸门 1：单个 tool 结果超长时只保留首尾，原文仍留在持久化记录里
+List<Map<String, Object>> normalized = new ArrayList<>();
+normalized.add(messages.get(0));
+for (int i = 1; i < messages.size(); i++) normalized.add(reduceMessage(messages.get(i), perToolChars));
+String stage = normalized.equals(messages) ? "none" : "tool_results";
+
+// 闸门 2：仍超可用预算 → 保留近期片段，对旧前缀做“模型摘要 + 校验 + 回退”
+if (estimator.countMessages(normalized) > available) {
+    String marker = "\n\nRun context summary:\n";
+    int idx = systemContent.indexOf(marker);
+    String baseSystem = idx >= 0 ? systemContent.substring(0, idx) : systemContent;
+    List<Map<String, Object>> history = new ArrayList<>(normalized.subList(1, normalized.size()));
+    int keepFrom = suffixStart(history, Math.max(1_024, available / 2));        // 近期保留量
+    List<Map<String, Object>> older = new ArrayList<>(history.subList(0, keepFrom));
+    List<Map<String, Object>> recent = new ArrayList<>(history.subList(keepFrom, history.size()));
+    if (older.isEmpty()) throw new IllegalArgumentException("current tool round exceeds the input budget");
+    String source = summarySource(older);
+    if (source.length() > 24_000) {                                             // 摘要源自身也裁剪
+        source = source.substring(0, 12_000) + "\n...[older context clipped]...\n"
+                + source.substring(source.length() - 12_000);
+    }
+    String summary = "";
+    if (summarizer != null) {
+        try { summary = summarizer.summarize(source, previousSummary).strip(); }
+        catch (Exception e) { summary = ""; }
+    }
+    if (!validSummary(summary, source)) {                                       // 校验：非空、≤24k、有词项重叠
+        summary = fallbackSummary(source, previousSummary);                     // 回退：截取式摘要
+    }
+    int keepSummary = Math.min(12_000, Math.max(1_000, available * 2));        // 摘要也让出空间给工具声明
+    if (summary.length() > keepSummary) summary = summary.substring(summary.length() - keepSummary);
+    normalized = new ArrayList<>();
+    sys.put("content", baseSystem + "\n\nRun context summary:\n" + summary);    // 写回 system 消息
+    normalized.add(sys);
+    normalized.addAll(recent);
+    stage = "step_summary";
+}
+// 闸门 3 在 prepare（首轮）里：按用户轮次丢最早消息，不拆散 tool_call / tool_result 配对
+// 闸门 4：任何阶段最终仍超 max_input 直接报错，绝不静默截断
+int total = estimator.countMessages(normalized) + toolSchemaTokens;
+if (total > maxInput) {
+    throw new IllegalArgumentException("step context exceeds input budget: " + total + " > " + maxInput);
+}
+```
+
+几个保证「配对不拆散」的小工具（同一个文件）：
+
+```java
+// core/ContextManager.java · reduceMessage（闸门 1 的截断形态）
+if ("tool".equals(item.get("role")) && content instanceof String s && s.length() > limit) {
+    String head = s.substring(0, limit / 2);
+    String tail = s.substring(s.length() - limit / 2);
+    item.put("content", head + "\n\n[tool output compacted: " + s.length() + " characters]\n\n" + tail);
+}
+
+// suffixStart：从末尾往前凑近期片段，且开头不能是孤立的 role=tool
+while (start < messages.size() && "tool".equals(messages.get(start).get("role"))) {
+    start++;
+}
+
+// dropFirstRound：删除历史时以 user 为边界，保证 assistant tool_call 与 tool 结果成对
+messages.remove(1);
+while (messages.size() > 2 && !"user".equals(messages.get(1).get("role"))) {
+    messages.remove(1);
+}
+
+// validSummary：摘要必须非空、不超过 24000 字符、且与来源共享至少一个词项
+if (summary == null || summary.isBlank() || summary.length() > 24_000) return false;
+Set<String> sourceTerms = terms(source);
+Set<String> summaryTerms = terms(summary);
+if (sourceTerms.isEmpty()) return true;
+for (String t : sourceTerms) if (summaryTerms.contains(t)) return true;
+return false;
+```
+
+> **为什么摘要必须先校验？** 后台角色模型可能返回空、跑偏或被截断；没校验的摘要一旦写进 `kv`，后续每轮都会带着它，错误会被放大。校验失败就退回「截取式摘要」（`fallbackSummary`），保证不写空摘要。
+
 ### 5. 为什么每一步都要重新检查
 
 工具结果会不断增长，且 `tool_schema_tokens` 随激活工具变化；每步重新 `prepareStep` 才能保证任何一次模型请求都不超 `max_input`。
@@ -755,6 +1226,110 @@ per_tool_chars    = min(16000, max(4000 / 1000, ...))   # prepare / prepareStep 
 - **写入**：候选 → 人工 5 项检查 → 生效；修订生成新版本并 supersede 旧版；隔离后不再进入上下文与召回。
 - **持久化**：Markdown 是持久源，SQLite 是可重建投影；启动时 `reconcile` 从 Markdown 重建 SQLite，旧版 SQLite 记忆会导出 Markdown。
 - **检索**：`memories_fts`（trigram FTS5）按 bm25 召回；短查询（2 字符中文）走 LIKE 兜底；配置嵌入模型后增加向量召回，用 RRF（`1/(60+rank)`）融合，类似过滤得到最多 5 条已审核摘要。嵌入服务失败降级不阻断 Run。
+
+**对应代码 1：混合检索与 RRF 融合（`core/MemorySearch.java`）**。FTS5（trigram）按 bm25 召回 + 向量召回，两路排名用 `1/(60+rank)` 相加，最后**只保留已审核（有 `review`）的 active 记忆**：
+
+```java
+// core/MemorySearch.java · MemorySearch.recall（每个 Run 最多召回 5 条摘要）
+List<String> allTerms = new ArrayList<>();
+Matcher m = WORD.matcher(q.toLowerCase(Locale.ROOT));
+while (m.find() && allTerms.size() < 32) allTerms.add(m.group());
+List<String> terms = new ArrayList<>(), shortTerms = new ArrayList<>();
+for (String t : allTerms) {
+    if (t.length() >= 3 && terms.size() < 24) terms.add(t);
+    else if (t.length() == 2 && shortTerms.size() < 8) shortTerms.add(t);
+}
+List<String> ftsIds = new ArrayList<>();
+if (!terms.isEmpty()) {
+    // 每个词加引号，防止用户文本里的 FTS 语法变成 MATCH 表达式
+    List<String> quoted = new ArrayList<>();
+    for (String t : terms) quoted.add("\"" + t.replace("\"", "\"\"") + "\"");
+    String match = String.join(" OR ", quoted);
+    List<Row> rows = db.fetchAll(
+            "SELECT id FROM memories_fts WHERE memories_fts MATCH ? ORDER BY bm25(memories_fts) LIMIT 30", match);
+    for (Row row : rows) ftsIds.add(row.str("id"));
+}
+for (String term : shortTerms) { ... }          // 2 字符中文走 LIKE 兜底
+List<String> vectorIds = new ArrayList<>();
+if (embedding != null) {                         // 可选向量召回；失败只降级，不阻断 Run
+    try {
+        List<Double> queryVector = embedding.embedQuery(q);
+        ranked.add(new AbstractMap.SimpleEntry<>(row.str("id"), cosine(queryVector, vec)));
+        ranked.sort((a, b) -> Double.compare(b.getValue(), a.getValue()));
+        for (Map.Entry<String, Double> e : ranked) {
+            if (vectorIds.size() >= 30) break;
+            if (e.getValue() >= 0.25) vectorIds.add(e.getKey());
+        }
+    } catch (Exception e) { /* Embedding outages must not interrupt a Run. */ }
+}
+Map<String, Double> scores = new LinkedHashMap<>();
+addRrf(scores, ftsIds, 1.0);                     // RRF 融合
+addRrf(scores, vectorIds, 1.0);
+...
+for (Row row : rows) {
+    Map<String, Object> item = Json.toMap(Json.loads(row.str("data_json", "{}"), null));
+    Object review = item.get("review");
+    boolean reviewed = review instanceof Map<?, ?> rm && !rm.isEmpty();   // 必须有审核记录
+    if (reviewed && scores.containsKey(String.valueOf(item.get("id")))) active.add(item);
+}
+active.sort(...);                                 // 按分数降序，同分按 id
+return active.size() > limit ? new ArrayList<>(active.subList(0, limit)) : active;
+
+// addRrf：分数 += weight / (60 + rank)
+```
+
+**对应代码 2：候选制与五项人工检查（`core/MemoryService.java`）**。`create` 一律以 `status="candidate"` 落库；只有 `approve` 把五项检查全部置 `true`、且风险扫描（密钥 / 提示注入模式）为零、来源可验证时，才升为 `active`：
+
+```java
+// core/MemoryService.java · MemoryService.create（新记忆先当候选）
+memory.put("risk_flags", KnowledgeScan.scan(title + "\n" + summary + "\n" + content));
+memory.put("status", "candidate");
+db.execute("INSERT INTO memories(id,data_json,status,updated_at) VALUES(?,?,?,?)",
+        memory.get("id"), Json.dumps(memory), "candidate", stamp);
+store.write(memory);              // 同时写 memory/<id>.md（Markdown 是持久源）
+
+// MemoryService.approve —— 人工审核通过的唯一入口（在 BEGIN IMMEDIATE 事务里）
+validateReview(reviewer, checks);   // 五项检查：relevance/source/applicability/sensitive_information/prompt_injection
+db.immediateTransaction(c -> {
+    Row row = Database.queryOne(c, "SELECT data_json FROM memories WHERE id=?", memoryId);
+    Map<String, Object> current = Json.toMap(Json.loads(row.str("data_json", "{}"), null));
+    if (!"candidate".equals(current.get("status"))) throw new IllegalArgumentException("Only a candidate can be approved");
+    current.put("risk_flags", KnowledgeScan.scan(str(current.get("title")) + "\n" + ...));
+    if (KnowledgeScan.anyFlag(castFlags(current.get("risk_flags")))) {
+        throw new IllegalArgumentException("Candidate contains a secret or instruction pattern; revise it before approval");
+    }
+    if ("run".equals(current.get("source_type"))
+            && Database.queryOne(c, "SELECT 1 FROM runs WHERE id=?", current.get("source_ref")) == null) {
+        throw new IllegalArgumentException("Candidate source run cannot be verified");
+    }
+    current.put("status", "active");
+    current.put("review", review);   // {reviewer, checks, reviewed_at}
+    Database.update(c, "UPDATE memories SET data_json=?,status=?,updated_at=? WHERE id=?", ...);
+    return null;
+});
+```
+
+**对应代码 3：摘要如何进入系统提示（`core/MemoryService.java`）**。`recall` 返回的是**线索**（id + 标题 + 摘要），正文要模型自己用 `memory_read` 按需读取，避免一次把几万字塞进上下文：
+
+```java
+// core/MemoryService.java · MemoryService.recall
+/** One Run receives at most five relevant reviewed cues, never full bodies. */
+public String recall(String query) {
+    List<Map<String, Object>> memories;
+    try {
+        memories = search.recall(query, 5);
+    } catch (Exception e) {
+        return "";
+    }
+    List<String> lines = new ArrayList<>();
+    for (Map<String, Object> memory : memories) {
+        String title = clip(str(memory.get("title")).replace("\n", " "), 120);
+        String summary = clip(str(memory.get("summary")).replace("\n", " "), 300);
+        lines.add("- " + memory.get("id") + ": " + title + " — " + summary);
+    }
+    return clip(String.join("\n", lines), 2400);
+}
+```
 
 ### 8. 记忆满了会怎样
 
@@ -869,6 +1444,32 @@ failed / cancelled / interrupted ──(run.recover)──▶ 新 Run（recovere
 - 工具执行失败只记错误不自动重试；MCP 调用失败会重启服务但不重发，并明确「结果不确定」。
 - 自动化触发 Run 的恢复有额外幂等规则：崩溃时运行中的标 interrupted 不重放，仅 pending 重放一次。
 
+**对应代码（`run.recover` 的入口，`Application.java`）**：
+
+```java
+// Application.java · runRecover
+// 只恢复有检查点的终止 Run；新 Run 继承旧 Run 的消息和用量状态。
+Map<String, Object> old = Json.toMap(runGet(params).get("run"));
+if (!List.of("failed", "cancelled", "interrupted").contains(String.valueOf(old.get("status")))) {
+    throw new RpcFault(-32001, "Run is not recoverable");
+}
+Map<String, Object> checkpoint = checkpoints.get(String.valueOf(old.get("id")));
+if (checkpoint == null) throw new RpcFault(-32001, "Run has no recoverable checkpoint");
+Map<String, Object> run = newRun(old.get("conversation_id") == null ? null : String.valueOf(old.get("conversation_id")),
+        str(old.get("user_message")), str(old.getOrDefault("mode", "normal")),
+        String.valueOf(old.get("id")), null, null, null, null);          // recovered_from_run_id = 旧 Run
+checkpoints.cloneForRecovery(String.valueOf(old.get("id")), String.valueOf(run.get("id")));
+Map<String, Object> state = Json.toMap(checkpoint.get("state"));
+Map<String, Object> result = executeRunAsync(run, state, null, null); // 从检查点 state 继续执行
+Map<String, Object> out = new LinkedHashMap<>();
+out.put("recovered_from_run_id", old.get("id"));
+out.put("run", run);
+out.put("result", result);
+return out;
+```
+
+`executeRun` 收到 `recoveryState` 后不重新组装上下文，而是直接沿用 `model_messages`、`usage`、`next_step`、`activated_tools`、`model_calls`，所以恢复后的新 Run 既不丢上下文，也不会重复计费。
+
 ### 12.4 建议的验证用例
 
 `ApplicationTest.runInterruptAndRecoverFlow`、`ApplicationTest.modelRequestsAreDurableAndToolActivationSurvivesCheckpoint`、`CoreRuntimeTest.checkpointCanBeClonedForRecovery`。
@@ -950,6 +1551,108 @@ RSI（`SkillRSI`）：`snapshot` 冻结当前版本 → `observations` 统计读
 
 **新手理解 RSI**：就像给 Skill 做「临床试验」——先找一批真实任务（数据集），让旧版和新版各跑一遍（A/B），用统计检验看新版是不是真的更好（而不是运气），再换一批没见过的任务验证（留出集），最后人工复核才允许发布。任何一步不过就回滚。
 
+**对应代码 1：单点锚点编辑（`skill/SkillRSI.java`）**。每轮只允许一处 `find → replace`，锚点必须唯一，改动有长度上限，改完重新校验：
+
+```java
+// skill/SkillRSI.java · SkillRSI.edit（一轮只改一处，catalog 元数据固定以便归因）
+if (proposal == null || !proposal.keySet().equals(Set.of("hypothesis", "find", "replace"))) {
+    throw new IllegalArgumentException("Expected a single edit");
+}
+String old = String.valueOf(proposal.get("find"));
+String replacement = String.valueOf(proposal.get("replace"));
+if (Math.max(old.length(), replacement.length()) > 1200 || hypothesis.length() > 500) {
+    throw new IllegalArgumentException("Edit too large");
+}
+SkillTrials.safeText(hypothesis + "\n" + old + "\n" + replacement);
+String body = String.valueOf(skill.get("instructions"));
+if (!old.isEmpty()) {
+    int first = body.indexOf(old);
+    if (first < 0 || body.indexOf(old, first + old.length()) >= 0) {
+        throw new IllegalArgumentException("Edit must have one exact anchor");   // 必须有且只有一个锚点
+    }
+    body = body.substring(0, first) + replacement + body.substring(first + old.length());
+} else {
+    body = body + "\n" + replacement;
+}
+if (body.strip().equals(String.valueOf(skill.get("instructions")).strip())) {
+    throw new IllegalArgumentException("Empty edit");
+}
+Map<String, Object> result = new LinkedHashMap<>(skill);
+result.put("instructions", body);
+validateSkill(result);           // 名称/长度/敏感词再校验
+return result;
+```
+
+**对应代码 2：发布门槛（`skill/SkillAnalysis.java`）**。硬阈值是一组常量，`releaseChecks` 围绕它展开：
+
+```java
+// skill/SkillAnalysis.java · POLICY 与 releaseChecks
+public static final Map<String, Object> POLICY = new LinkedHashMap<>();
+static {
+    POLICY.put("min_tasks", 8);
+    POLICY.put("min_repeats", 2);
+    POLICY.put("alpha", 0.05);
+    POLICY.put("max_token_ratio", 1.25);
+    POLICY.put("max_call_ratio", 1.25);
+}
+
+public static List<String> releaseChecks(Map<String, Object> report) {
+    Map<String, Object> stats = (Map<String, Object>) report.get("statistics");
+    List<String> reasons = new ArrayList<>();
+    int tasks = numInt(stats.get("tasks"));
+    int minRepeats = numInt(stats.get("min_repeats"));
+    if (tasks < 8 || minRepeats < 2) reasons.add("insufficient_sample");   // 留出集 ≥8 题、每题 ≥2 次
+    Map<String, Object> quality = (Map<String, Object>) stats.get("exposed_quality");
+    if (numInt(report.get("wins")) > 0) {
+        if (num(quality.get("p")) > 0.05) reasons.add("uncertain_quality");   // 符号检验 p≤0.05
+        else {
+            List<Number> ci = (List<Number>) quality.get("ci95");
+            if (ci == null || ci.isEmpty() || ci.get(0).doubleValue() <= 0) reasons.add("uncertain_quality");
+        }                                                                     // 且 bootstrap 95% 下界 >0
+    } else {
+        // Bonferroni adjustment for the two alternative efficiency endpoints.
+        ...                                                                   // p ≤ alpha/2 且 CI 下界 >0
+    }
+    for (Map<String, Object> pair : pairs) {              // 整体 + 每个家族
+        Map<String, Object> a = ..., b = ...;
+        if (num(bTokens) > num(aTokens) * 1.25) reasons.add("token_growth");   // token ≤ 125%
+        if (num(b.get("calls")) > num(a.get("calls")) * 1.25) reasons.add("call_growth");
+        if (num(b.get("passed")) < num(a.get("passed"))) reasons.add("family_regression");
+    }
+    return new ArrayList<>(new LinkedHashSet<>(reasons));
+}
+```
+
+**对应代码 3：最终人工复核（`skill/SkillRSI.java`）**。发布前把「实验可复核、五项检查齐全、`winner_hash` 一致、当前版本未变、候选仍合格」全部重新校验一遍：
+
+```java
+// skill/SkillRSI.java · SkillRSI.review
+if (!"awaiting_review".equals(job.get("status"))) {
+    throw new IllegalArgumentException("Only a passing, unreviewed experiment can be reviewed");
+}
+if (!PROTOCOL.equals(job.get("protocol")) || !castList(job.get("blocked")).isEmpty()
+        || !decision(castListOfMaps(job.get("comparisons"))).isEmpty()) {
+    throw new IllegalArgumentException("Re-evaluate with the current release policy");
+}
+Map<String, Object> checks = params.get("checks") instanceof Map<?, ?> m ? Json.toMap(m) : null;
+boolean checksOk = checks != null;
+if (checksOk) for (String k : CHECKS) if (!Boolean.TRUE.equals(checks.get(k))) checksOk = false;
+if (!Boolean.TRUE.equals(params.get("approve")) || !checksOk) {
+    throw new IllegalArgumentException("Five human checks required");
+}
+if (!String.valueOf(job.get("winner_hash")).equals(String.valueOf(params.get("winner_hash")))
+        || !String.valueOf(job.get("winner_hash")).equals(SkillTrials.fingerprint(job.get("winner")))) {
+    throw new IllegalArgumentException("Reviewed content changed");     // 防止审的和发的不是同一份
+}
+Map<String, Object> currentParent = snapshot(String.valueOf(job.get("name")));
+if (currentParent == null || !currentParent.equals(job.get("parent"))) {
+    throw new IllegalArgumentException("Incumbent has changed. Re-evaluate");
+}
+validateSkill(Json.toMap(job.get("winner")));
+job.put("review", reviewInfo);
+return app.installSkill(Json.toMap(job.get("winner")), job, null);
+```
+
 ## 十五、自动化、证据与交付物
 
 ### 15.1 自动化调度
@@ -963,6 +1666,65 @@ RSI（`SkillRSI`）：`snapshot` 冻结当前版本 → `observations` 统计读
 - 重启时 `running` 标 `interrupted`（`host_restart`）不重放，`pending` 恢复一次。
 
 **白话解释「幂等」**：同一个时间点的任务，即使调度器因为重启、重试跑了两次，也只会真正执行一次——因为「认领」这一步在一个数据库事务里完成，第二次来查的时候会发现已经被认领了。
+
+**对应代码 1：一次 `BEGIN IMMEDIATE` 事务内完成「查重 + 建 Run + 写 occurrence + 推进下次时间」（`Application.java`）**：
+
+```java
+// Application.java · claimAutomationOccurrence
+return db.immediateTransaction(c -> {                         // BEGIN IMMEDIATE：并发 tick 只有一个能进来
+    Row row = Database.queryOne(c, "SELECT data_json FROM automations WHERE id=?", automationId);
+    Map<String, Object> item = Json.toMap(Json.loads(row.str("data_json", "{}"), null));
+    String stamp = Util.now();
+    String scheduledFor = String.valueOf(item.get("next_run_at"));
+    if (!"active".equals(item.get("status")) || scheduledFor.compareTo(stamp) > 0) return null;
+    Row previous = Database.queryOne(c,
+            "SELECT 1 FROM runs WHERE source='automation' AND source_id=? AND status IN ('pending','running') LIMIT 1",
+            automationId);
+    if (previous != null) {                                    // 同一自动化已有未完成 Run → 不重入
+        if (!"once".equals(Json.toMap(item.get("schedule")).get("kind"))) {
+            item.put("next_run_at", nextSchedule(Json.toMap(item.get("schedule")), stamp));
+            Database.update(c, "UPDATE automations SET data_json=?,next_run_at=?,updated_at=? WHERE id=?", ...);
+        }
+        return null;
+    }
+    Row seen = Database.queryOne(c,
+            "SELECT 1 FROM automation_occurrences WHERE automation_id=? AND scheduled_for=?", automationId, scheduledFor);
+    // The scheduled timestamp identifies an occurrence across scheduler
+    // restarts, preventing a due tick from creating a second run.
+    if (seen != null) return null;
+    ...                                                        // 建会话/消息/Run（status=pending）
+    String triggerId = RuntimePolicy.sha256Hex((automationId + "\0" + scheduledFor).getBytes(StandardCharsets.UTF_8));
+    Database.update(c, "INSERT INTO automation_occurrences VALUES(?,?,?,?,?,?)",
+            triggerId, automationId, scheduledFor, rid, "pending", stamp);
+    if ("once".equals(Json.toMap(item.get("schedule")).get("kind"))) {
+        item.put("status", "completed");
+        item.put("next_run_at", null);
+    } else {
+        item.put("next_run_at", nextSchedule(Json.toMap(item.get("schedule")), stamp));
+    }
+    Database.update(c, "UPDATE automations SET data_json=?,status=?,next_run_at=?,updated_at=? WHERE id=?", ...);
+    return run;
+});
+```
+
+**对应代码 2：重启恢复语义（`Application.java`）**。崩在「认领了还没开始」的 Run 恢复一次；崩在「正在跑」的标 `interrupted`，**绝不静默重放**：
+
+```java
+// Application.java · restoreAutomationRuns
+// A claimed-but-not-started Run is resumed once. A Run that was already
+// executing at a crash is interrupted, never silently repeated.
+db.execute("UPDATE runs SET status='interrupted',stop_reason='host_restart',updated_at=? "
+        + "WHERE source='automation' AND status='running'", Util.now());
+db.execute("UPDATE automation_occurrences SET state='interrupted' WHERE run_id IN "
+        + "(SELECT id FROM runs WHERE source='automation' AND status='interrupted')");
+List<Row> rows = db.fetchAll("SELECT * FROM runs WHERE source='automation' AND status='pending'");
+for (Row row : rows) {                                       // 仅 pending 恢复一次
+    Map<String, Object> run = Json.toMap(row);
+    CompletableFuture<Map<String, Object>> future = new CompletableFuture<>();
+    running.put(String.valueOf(run.get("id")), future);
+    executor.submit(() -> future.complete(executeRun(run, null, null, null, null)));
+}
+```
 
 ### 15.2 证据与交付物
 
