@@ -1,4 +1,4 @@
-# Ovi-Agent 长任务自进化桌面 AI Agent Harness（Java 版）
+# Ovi-Agent 长任务自进化桌面 AI Agent Harness
 
 > **写给第一次接触这个项目的人。** 这份文档假设你只懂一点点编程，不认识 Agent、RPC、SQLite、MCP 也没关系——每个名词第一次出现时都会用大白话解释，并尽量配一张图。读完你应该能回答三个问题：**它是什么、为什么这样设计、代码里每一块在干什么。**
 >
@@ -6,7 +6,7 @@
 >
 > 全文配 **30 张彩色分层架构图**（`docs/diagrams/*.svg`，每张图下面都有文字说明），其中 6 张是专门给新手的导览图（`beginner-*.svg`）。
 >
-> 本文档只讲 Java 版（`backend-java/`，Spring Boot 3 + Java 17 + sqlite-jdbc）。Python 版在独立仓库，两版对外契约一致：70 个 RPC 方法、4 个 HTTP/WS 端点、SQLite schema v6、`OVI_AGENT_*` 环境变量。
+> 技术栈：Java 17、Spring Boot 3.5、sqlite-jdbc、SQLite schema v6（21 张表 + FTS5）、Electron 桌面端。
 
 ## 目录
 
@@ -1115,4 +1115,4 @@ A：66 个 JUnit 用例逐条覆盖：预算三级（`CoreRuntimeTest.runBudgetW
 
 ---
 
-*本文档基于 Ovi-Agent Java 版当前仓库实现整理，所有名称、变量、路径均使用项目现名（Ovi-Agent / OVI_AGENT_* / backend-java / ovi-agent-java）。*
+*本文档基于 Ovi-Agent 当前仓库实现整理，所有名称、变量、路径均使用项目现名（Ovi-Agent / OVI_AGENT_* / backend-java / ovi-agent-java）。*

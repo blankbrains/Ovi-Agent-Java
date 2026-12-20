@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ovi-Agent 项目文档 · Java 版</title>
+<title>Ovi-Agent 项目文档</title>
 <meta name="description" content="Ovi-Agent：从零实现的长任务本地 AI Agent Harness（Java 17 + Spring Boot 3）。">
 <style>
 :root{
@@ -152,7 +152,7 @@ tbody tr:last-child td{border-bottom:0}
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="../" title="Ovi-Agent 文档"><span class="dot"></span>Ovi-Agent<span class="tag">Java 版</span></a>
+  <a class="brand" href="../" title="Ovi-Agent 文档"><span class="dot"></span>Ovi-Agent<span class="tag">项目文档</span></a>
   <div class="spacer"></div>
   <nav class="nav"><a class="active" href="../java/">项目文档</a><a href="../#architecture">架构图</a><a target="_blank" rel="noopener" href="https://github.com/blankbrains/Ovi-Agent-Java">GitHub</a></nav>
 </header>
@@ -291,12 +291,12 @@ tbody tr:last-child td{border-bottom:0}
 
   </aside>
   <main class="content">
-<h1 id="ovi-agent-长任务自进化桌面-ai-agent-harnessjava-版">Ovi-Agent 长任务自进化桌面 AI Agent Harness（Java 版）</h1>
+<h1 id="ovi-agent-长任务自进化桌面-ai-agent-harness">Ovi-Agent 长任务自进化桌面 AI Agent Harness</h1>
 <blockquote>
 <p><strong>写给第一次接触这个项目的人。</strong> 这份文档假设你只懂一点点编程，不认识 Agent、RPC、SQLite、MCP 也没关系——每个名词第一次出现时都会用大白话解释，并尽量配一张图。读完你应该能回答三个问题：<strong>它是什么、为什么这样设计、代码里每一块在干什么。</strong></p>
 <p>阅读顺序建议：先读「一、二」建立概念 → 再看「六、七、八」理解骨架 → 然后「四、九~十五」逐个模块深入 → 最后「十六、十七」用来复习和面试。</p>
 <p>全文配 <strong>30 张彩色分层架构图</strong>（<code>docs/diagrams/*.svg</code>，每张图下面都有文字说明），其中 6 张是专门给新手的导览图（<code>beginner-*.svg</code>）。</p>
-<p>本文档只讲 Java 版（<code>backend-java/</code>，Spring Boot 3 + Java 17 + sqlite-jdbc）。Python 版在独立仓库，两版对外契约一致：70 个 RPC 方法、4 个 HTTP/WS 端点、SQLite schema v6、<code>OVI_AGENT_*</code> 环境变量。</p>
+<p>技术栈：Java 17、Spring Boot 3.5、sqlite-jdbc、SQLite schema v6（21 张表 + FTS5）、Electron 桌面端。</p>
 </blockquote>
 <hr />
 <h2 id="一项目简介与新手导览">一、项目简介与新手导览</h2>
@@ -1647,7 +1647,7 @@ A：66 个 JUnit 用例逐条覆盖：预算三级（<code>CoreRuntimeTest.runBu
 </tbody>
 </table>
 <hr />
-<p><em>本文档基于 Ovi-Agent Java 版当前仓库实现整理，所有名称、变量、路径均使用项目现名（Ovi-Agent / OVI_AGENT_</em> / backend-java / ovi-agent-java）。*</p>
+<p><em>本文档基于 Ovi-Agent 当前仓库实现整理，所有名称、变量、路径均使用项目现名（Ovi-Agent / OVI_AGENT_</em> / backend-java / ovi-agent-java）。*</p>
   </main>
 </div>
 <button class="totop" aria-label="回到顶部" title="回到顶部">↑</button>

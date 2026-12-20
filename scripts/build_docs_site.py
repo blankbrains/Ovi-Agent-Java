@@ -27,7 +27,7 @@ SITE = "https://blankbrains.github.io/Ovi-Agent-Java/"
 
 GUIDE = {
     "key": "java",
-    "label": "Java 版",
+    "label": "项目文档",
     "source": DOCS / "java" / "PROJECT_GUIDE.md",
     "desc": "面向新手的超详细项目指南：Spring Boot 3.5 + Java 17 + sqlite-jdbc 后端；Electron 桌面端；JSON-RPC 2.0 70 个方法；SQLite schema v6；审批/沙箱/记忆/Skill RSI；30 张架构图。",
 }
@@ -282,7 +282,7 @@ def render_doc(guide: dict) -> str:
     # external links open in a new tab
     body = body.replace('href="https://github.com/', 'target="_blank" rel="noopener" href="https://github.com/')
 
-    title = 'Ovi-Agent 项目文档 · Java 版'
+    title = 'Ovi-Agent 项目文档'
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -293,7 +293,7 @@ def render_doc(guide: dict) -> str:
 <style>{CSS}</style>
 </head>
 <body>
-{topbar("Java 版", guide["key"], "../")}
+{topbar("项目文档", guide["key"], "../")}
 <div class="layout">
   <aside class="sidebar" aria-label="文档目录">
     <h4>目录</h4>
