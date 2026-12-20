@@ -372,6 +372,34 @@ class ApplicationTest {
     }
 
     @Test
+    void emptyToolOutputIsSentAsEmptyStringNotJsonNull() throws Exception {
+        String cid = String.valueOf(Json.toMap(rpcMap("conversation.create", new LinkedHashMap<>()).get("conversation")).get("id"));
+        String rid = "run-empty-tool";
+        String stamp = Util.now();
+        app.db().execute("INSERT INTO runs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                rid, cid, "running", "List empty workspace", stamp, stamp, stamp, null, null, null, null, null, null, null, null, "normal");
+        List<List<Map<String, Object>>> seen = new ArrayList<>();
+        String[] calls = {"1", "2"};
+        ModelInvoker fake = (messages, extra, base, textDelta, reasoningDelta) -> {
+            seen.add(new ArrayList<>(messages));
+            if ("1".equals(calls[0])) {
+                calls[0] = "2";
+                return new ModelClient.ModelReply("", null,
+                        List.of(m("id", "list-1", "name", "list_files", "arguments", m("path", "."))),
+                        m("input_tokens", 10, "output_tokens", 2, "total_tokens", 12));
+            }
+            return new ModelClient.ModelReply("The workspace is empty", null, new ArrayList<>(),
+                    m("input_tokens", 12, "output_tokens", 4, "total_tokens", 16));
+        };
+        app.executeRunForTest(rid, null, fake);
+        Map<String, Object> toolMessage = seen.get(1).stream()
+                .filter(item -> "tool".equals(item.get("role"))).findFirst().orElseThrow();
+        // 工具成功但输出为空：content 必须是空字符串，null 会被 OpenAI 兼容网关拒绝（400）。
+        assertEquals("", toolMessage.get("content"));
+        assertNotNull(toolMessage.get("content"));
+    }
+
+    @Test
     void multiStepUsageIsAggregatedPerStepAndTraceCountsSteps() throws Exception {
         String cid = String.valueOf(Json.toMap(rpcMap("conversation.create", new LinkedHashMap<>()).get("conversation")).get("id"));
         String rid = "run-usage-steps";

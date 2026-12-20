@@ -111,7 +111,7 @@
 - **记忆与知识治理**：长期记忆、核心记忆、项目 Wiki、Task Spec，全部采用「候选 → 人工审核 → 生效」流程；SQLite + Markdown 双存储，FTS5 trigram 关键词召回与可选向量召回 RRF 融合。
 - **扩展与自进化**：MCP Server 管理、Skill 安装/版本/恢复，以及「重复成功任务 → Skill 候选 → 人工审核 → 受控 A/B 评测（RSI）→ 发布/回滚」的学习闭环。
 - **安全边界**：权限持久化规则（HMAC 绑定完整参数与作用域）、macOS Seatbelt 沙箱、SSRF 防护、MCP 工作区约束、macOS Keychain / Windows DPAPI 密钥存储。
-- **真实评测与工程基线**：可通过一次性 Docker 容器跑 SWE-bench Verified / FeatureBench，评测模式下强制锁定本地仓库工具；**65 个 JUnit 5 用例全绿**，`mvn package` 产出可执行 fat jar。
+- **真实评测与工程基线**：可通过一次性 Docker 容器跑 SWE-bench Verified / FeatureBench，评测模式下强制锁定本地仓库工具；**66 个 JUnit 5 用例全绿**，`mvn package` 产出可执行 fat jar。
 
 一句话：**一个把「模型之外的一切」做扎实的 Agent Harness——让 Agent 能长跑、可恢复、可审计、且能从经验中学习。**
 
@@ -144,7 +144,7 @@
 | 子进程 | `ProcessBuilder` + 流收集线程 | MCP/沙箱/电脑操作统一入口，超时强杀，环境变量白名单 |
 | 密钥 | macOS Keychain / Windows DPAPI | 凭据不落库，只保存引用；无系统密钥链时持久规则仅允许 `once` |
 | 默认数据目录 | `backend-java/.ovi-agent-java`（DB `ovi-agent-java.db`） | 路径与工作区自包含，可用 `OVI_AGENT_DATA_DIR` / `OVI_AGENT_WORKSPACE_DIR` 覆盖 |
-| 测试 | JUnit 5 + Spring Boot Test（65 passed） | 行为不变量逐条断言，见第十七节 |
+| 测试 | JUnit 5 + Spring Boot Test（66 passed） | 行为不变量逐条断言，见第十七节 |
 | 镜像 | 三阶段构建：`node:20` 前端 → `maven:3.9-eclipse-temurin-17` 打包 → `eclipse-temurin:17-jre-jammy` 运行 | 运行镜像内置 node（MCP stdio 子进程需要）、git、curl，非 root 用户 10001 |
 
 ## 二、前置知识
@@ -166,7 +166,7 @@
 
 1. **契约先行**：先冻结对外契约——70 个 RPC 方法（名称/参数/返回 JSON 结构）、4 个 HTTP/WS 端点、SQLite schema v6（21 张表 + FTS5 + 触发器）、`OVI_AGENT_*` 环境变量、行为不变量（预算三级、压缩闸门、审批 HMAC、沙箱、检查点恢复、自动化幂等、候选审核、RSI 门槛）。
 2. **清晰分层**：`database/`（持久化）→ `core/`（策略与服务）→ `agent/`（模型与工具边界）→ `skill/`（自进化）→ `application/Application`（编排与 70 个 RPC）→ `server/`（传输）；`com.oviagent.host` 下 46 个主类各司其职。
-3. **行为测试**：`backend-java/src/test/java` 的 7 个测试类逐条断言不变量（`CoreRuntimeTest`、`ApplicationTest`、`SkillAnalysisTest`、`SkillRsiTest`、`SkeletonTest`、`DatabaseTest`、`WebBundleTest`），共 65 个用例。
+3. **行为测试**：`backend-java/src/test/java` 的 7 个测试类逐条断言不变量（`CoreRuntimeTest`、`ApplicationTest`、`SkillAnalysisTest`、`SkillRsiTest`、`SkeletonTest`、`DatabaseTest`、`WebBundleTest`），共 66 个用例。
 4. **服务器构建与运行**：本地只保留代码与文档，构建/测试/运行全部在 Linux 服务器 Docker 内完成（`maven:3.9-eclipse-temurin-17` 构建、`eclipse-temurin:17-jre-jammy` 运行）；容器内数据目录 `/var/lib/ovi-agent/`，端口 `8765`。
 5. **模型接入可配置**：支持任一 OpenAI Chat Completions 兼容网关与 Anthropic Messages；主模型与反思/维护/摘要/技能学习四类辅助角色可分别指定 provider 与模型，凭据只存系统密钥链或环境变量。
 
@@ -210,7 +210,7 @@
 | HTTP 客户端 | `java.net.http.HttpClient` | SSE 流式解析、重定向逐跳校验 |
 | 定时 | `com.cronutils:cron-utils:9.2.1` | Unix cron + IANA 时区 |
 | 前端 | Electron 33 + React 18 + Vite + Vitest | `desktop/`，通过 `ws://127.0.0.1:8765/rpc` 连接 |
-| 测试 | JUnit 5 + Spring Boot Test | 7 个测试类 65 个用例 |
+| 测试 | JUnit 5 + Spring Boot Test | 7 个测试类 66 个用例 |
 | 容器 | `maven:3.9-eclipse-temurin-17` 构建 → `eclipse-temurin:17-jre-jammy` 运行 | 三阶段构建，运行镜像含 node / git / curl |
 
 ### 5.1 模型接入配置
@@ -554,7 +554,7 @@ A：schema 与触发器一次性建好（含 FTS5 trigram 与触发器），时�
 A：① 持久规则 HMAC 与 RSI 指纹都依赖「键排序 + 固定 `", "` / `": "` 分隔」的规范化 JSON，Java 侧专门实现了 `SkillTrials.canonicalJson` 并写出测试 `fingerprintMatchesCanonicalJson` 固定结果；② 中文分词与正则：`\w` 在 Java 里不含汉字，`MemorySearch` 用 `[\w\u4e00-\u9fff]+`；③ sqlite-jdbc 的 `setAutoCommit(false)` 会隐式开事务导致 `BEGIN IMMEDIATE` 报错，改为 `autoCommit=true` + 显式 SQL 事务边界，并调整 `busy_timeout`；④ 超时与取消需要映射为 `InterruptedException` / `RpcFault`，并在各层检查中断标志，避免线程泄漏。
 
 **Q：如何验证「行为不变量」？**
-A：65 个 JUnit 用例逐条覆盖：预算三级（`CoreRuntimeTest.runBudgetWarnsFinalizesAndStops`）、压缩闸门（`contextCompactsOldRoundsAndPersistsSummary`、`stepContextCompactsGrowingToolHistory`）、审批 HMAC（`permissionRules*` 三个用例）、沙箱越界（`sandboxConfinesPathsAndEnvironment`）、检查点恢复（`checkpointCanBeClonedForRecovery`、`recoveredRunBudgetIncludesInheritedUsageWithoutDoubleCounting`）、自动化幂等（`ApplicationTest.automationLifecycle` 等）、候选审核（`memory*`、`wiki*`、`skillLearningNeverAutoPromotes`）、RSI 门槛（`SkillAnalysisTest`、`SkillRsiTest`）、Web 静态资源与 Origin 校验（`WebBundleTest`）。
+A：66 个 JUnit 用例逐条覆盖：预算三级（`CoreRuntimeTest.runBudgetWarnsFinalizesAndStops`）、压缩闸门（`contextCompactsOldRoundsAndPersistsSummary`、`stepContextCompactsGrowingToolHistory`）、审批 HMAC（`permissionRules*` 三个用例）、沙箱越界（`sandboxConfinesPathsAndEnvironment`）、检查点恢复（`checkpointCanBeClonedForRecovery`、`recoveredRunBudgetIncludesInheritedUsageWithoutDoubleCounting`）、自动化幂等（`ApplicationTest.automationLifecycle` 等）、候选审核（`memory*`、`wiki*`、`skillLearningNeverAutoPromotes`）、RSI 门槛（`SkillAnalysisTest`、`SkillRsiTest`）、Web 静态资源与 Origin 校验（`WebBundleTest`）。
 
 ## 附录：架构图索引
 

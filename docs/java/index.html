@@ -286,7 +286,7 @@ tbody tr:last-child td{border-bottom:0}
 <li><strong>记忆与知识治理</strong>：长期记忆、核心记忆、项目 Wiki、Task Spec，全部采用「候选 → 人工审核 → 生效」流程；SQLite + Markdown 双存储，FTS5 trigram 关键词召回与可选向量召回 RRF 融合。</li>
 <li><strong>扩展与自进化</strong>：MCP Server 管理、Skill 安装/版本/恢复，以及「重复成功任务 → Skill 候选 → 人工审核 → 受控 A/B 评测（RSI）→ 发布/回滚」的学习闭环。</li>
 <li><strong>安全边界</strong>：权限持久化规则（HMAC 绑定完整参数与作用域）、macOS Seatbelt 沙箱、SSRF 防护、MCP 工作区约束、macOS Keychain / Windows DPAPI 密钥存储。</li>
-<li><strong>真实评测与工程基线</strong>：可通过一次性 Docker 容器跑 SWE-bench Verified / FeatureBench，评测模式下强制锁定本地仓库工具；<strong>65 个 JUnit 5 用例全绿</strong>，<code>mvn package</code> 产出可执行 fat jar。</li>
+<li><strong>真实评测与工程基线</strong>：可通过一次性 Docker 容器跑 SWE-bench Verified / FeatureBench，评测模式下强制锁定本地仓库工具；<strong>66 个 JUnit 5 用例全绿</strong>，<code>mvn package</code> 产出可执行 fat jar。</li>
 </ul>
 <p>一句话：<strong>一个把「模型之外的一切」做扎实的 Agent Harness——让 Agent 能长跑、可恢复、可审计、且能从经验中学习。</strong></p>
 <p><img alt="Ovi-Agent 整体架构" src="../diagrams/architecture-overview.svg" /></p>
@@ -364,7 +364,7 @@ tbody tr:last-child td{border-bottom:0}
 </tr>
 <tr>
 <td>测试</td>
-<td>JUnit 5 + Spring Boot Test（65 passed）</td>
+<td>JUnit 5 + Spring Boot Test（66 passed）</td>
 <td>行为不变量逐条断言，见第十七节</td>
 </tr>
 <tr>
@@ -390,7 +390,7 @@ tbody tr:last-child td{border-bottom:0}
 <ol>
 <li><strong>契约先行</strong>：先冻结对外契约——70 个 RPC 方法（名称/参数/返回 JSON 结构）、4 个 HTTP/WS 端点、SQLite schema v6（21 张表 + FTS5 + 触发器）、<code>OVI_AGENT_*</code> 环境变量、行为不变量（预算三级、压缩闸门、审批 HMAC、沙箱、检查点恢复、自动化幂等、候选审核、RSI 门槛）。</li>
 <li><strong>清晰分层</strong>：<code>database/</code>（持久化）→ <code>core/</code>（策略与服务）→ <code>agent/</code>（模型与工具边界）→ <code>skill/</code>（自进化）→ <code>application/Application</code>（编排与 70 个 RPC）→ <code>server/</code>（传输）；<code>com.oviagent.host</code> 下 46 个主类各司其职。</li>
-<li><strong>行为测试</strong>：<code>backend-java/src/test/java</code> 的 7 个测试类逐条断言不变量（<code>CoreRuntimeTest</code>、<code>ApplicationTest</code>、<code>SkillAnalysisTest</code>、<code>SkillRsiTest</code>、<code>SkeletonTest</code>、<code>DatabaseTest</code>、<code>WebBundleTest</code>），共 65 个用例。</li>
+<li><strong>行为测试</strong>：<code>backend-java/src/test/java</code> 的 7 个测试类逐条断言不变量（<code>CoreRuntimeTest</code>、<code>ApplicationTest</code>、<code>SkillAnalysisTest</code>、<code>SkillRsiTest</code>、<code>SkeletonTest</code>、<code>DatabaseTest</code>、<code>WebBundleTest</code>），共 66 个用例。</li>
 <li><strong>服务器构建与运行</strong>：本地只保留代码与文档，构建/测试/运行全部在 Linux 服务器 Docker 内完成（<code>maven:3.9-eclipse-temurin-17</code> 构建、<code>eclipse-temurin:17-jre-jammy</code> 运行）；容器内数据目录 <code>/var/lib/ovi-agent/</code>，端口 <code>8765</code>。</li>
 <li><strong>模型接入可配置</strong>：支持任一 OpenAI Chat Completions 兼容网关与 Anthropic Messages；主模型与反思/维护/摘要/技能学习四类辅助角色可分别指定 provider 与模型，凭据只存系统密钥链或环境变量。</li>
 </ol>
@@ -465,7 +465,7 @@ tbody tr:last-child td{border-bottom:0}
 <tr>
 <td>测试</td>
 <td>JUnit 5 + Spring Boot Test</td>
-<td>7 个测试类 65 个用例</td>
+<td>7 个测试类 66 个用例</td>
 </tr>
 <tr>
 <td>容器</td>
@@ -701,7 +701,7 @@ A：schema 与触发器一次性建好（含 FTS5 trigram 与触发器），时�
 <p><strong>Q：实现中最容易出错的细节？</strong>
 A：① 持久规则 HMAC 与 RSI 指纹都依赖「键排序 + 固定 <code>", "</code> / <code>": "</code> 分隔」的规范化 JSON，Java 侧专门实现了 <code>SkillTrials.canonicalJson</code> 并写出测试 <code>fingerprintMatchesCanonicalJson</code> 固定结果；② 中文分词与正则：<code>\w</code> 在 Java 里不含汉字，<code>MemorySearch</code> 用 <code>[\w\u4e00-\u9fff]+</code>；③ sqlite-jdbc 的 <code>setAutoCommit(false)</code> 会隐式开事务导致 <code>BEGIN IMMEDIATE</code> 报错，改为 <code>autoCommit=true</code> + 显式 SQL 事务边界，并调整 <code>busy_timeout</code>；④ 超时与取消需要映射为 <code>InterruptedException</code> / <code>RpcFault</code>，并在各层检查中断标志，避免线程泄漏。</p>
 <p><strong>Q：如何验证「行为不变量」？</strong>
-A：65 个 JUnit 用例逐条覆盖：预算三级（<code>CoreRuntimeTest.runBudgetWarnsFinalizesAndStops</code>）、压缩闸门（<code>contextCompactsOldRoundsAndPersistsSummary</code>、<code>stepContextCompactsGrowingToolHistory</code>）、审批 HMAC（<code>permissionRules*</code> 三个用例）、沙箱越界（<code>sandboxConfinesPathsAndEnvironment</code>）、检查点恢复（<code>checkpointCanBeClonedForRecovery</code>、<code>recoveredRunBudgetIncludesInheritedUsageWithoutDoubleCounting</code>）、自动化幂等（<code>ApplicationTest.automationLifecycle</code> 等）、候选审核（<code>memory*</code>、<code>wiki*</code>、<code>skillLearningNeverAutoPromotes</code>）、RSI 门槛（<code>SkillAnalysisTest</code>、<code>SkillRsiTest</code>）、Web 静态资源与 Origin 校验（<code>WebBundleTest</code>）。</p>
+A：66 个 JUnit 用例逐条覆盖：预算三级（<code>CoreRuntimeTest.runBudgetWarnsFinalizesAndStops</code>）、压缩闸门（<code>contextCompactsOldRoundsAndPersistsSummary</code>、<code>stepContextCompactsGrowingToolHistory</code>）、审批 HMAC（<code>permissionRules*</code> 三个用例）、沙箱越界（<code>sandboxConfinesPathsAndEnvironment</code>）、检查点恢复（<code>checkpointCanBeClonedForRecovery</code>、<code>recoveredRunBudgetIncludesInheritedUsageWithoutDoubleCounting</code>）、自动化幂等（<code>ApplicationTest.automationLifecycle</code> 等）、候选审核（<code>memory*</code>、<code>wiki*</code>、<code>skillLearningNeverAutoPromotes</code>）、RSI 门槛（<code>SkillAnalysisTest</code>、<code>SkillRsiTest</code>）、Web 静态资源与 Origin 校验（<code>WebBundleTest</code>）。</p>
 <h2 id="附录架构图索引">附录：架构图索引</h2>
 <table>
 <thead>

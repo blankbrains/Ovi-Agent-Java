@@ -1312,7 +1312,8 @@ public class Application implements SkillHost, ToolExecutor.Services {
                     }
                     Map<String, Object> toolMessage = new LinkedHashMap<>();
                     toolMessage.put("role", "tool");
-                    toolMessage.put("content", (output == null || output.isEmpty()) ? error : output);
+                    toolMessage.put("content", (output == null || output.isEmpty())
+                            ? (error == null ? "" : error) : output);
                     toolMessage.put("name", call.get("name"));
                     toolMessage.put("tool_call_id", call.get("id"));
                     addMessage(conversationId, toolMessage);
