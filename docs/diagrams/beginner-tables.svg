@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="860" viewBox="0 0 1520 860" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+<defs>
+  <filter id="shadowCard" x="-20%" y="-30%" width="140%" height="170%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#0F172A" flood-opacity="0.10"/>
+  </filter>
+  <filter id="shadowBox" x="-6%" y="-8%" width="112%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+  </filter>
+  <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#8FA3BF"/>
+  </marker>
+  <marker id="arrowHeadSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#B6C4D8"/>
+  </marker>
+</defs>
+<rect width="1520" height="860" fill="#FFFFFF"/>
+<circle cx="33" cy="30" r="5" fill="#2563EB"/>
+<text x="43" y="34" font-size="12" fill="#5B6B82">桌面端 / 接入</text>
+<circle cx="137.4" cy="30" r="5" fill="#0E9F6E"/>
+<text x="147.4" y="34" font-size="12" fill="#5B6B82">Host 编排</text>
+<circle cx="223.32" cy="30" r="5" fill="#6D4AE0"/>
+<text x="233.32" y="34" font-size="12" fill="#5B6B82">执行内核</text>
+<circle cx="301.32" cy="30" r="5" fill="#C97A0A"/>
+<text x="311.32" y="34" font-size="12" fill="#5B6B82">Harness 治理</text>
+<circle cx="407.4" cy="30" r="5" fill="#0B8DB3"/>
+<text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
+<circle cx="497.4" cy="30" r="5" fill="#D64550"/>
+<text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">数据模型 · SQLite 的 21 张表（schema v6）与 2 张辅助表</text>
+<linearGradient id="g88" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
+<rect x="28" y="56" width="700" height="306" rx="24" fill="url(#g88)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
+<text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">会话与执行（最核心的 5 张）</text>
+<text x="78" y="102" font-size="11.5" fill="#7C8BA1">对话、消息、运行、事件、检查点</text>
+<rect x="48" y="114" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="125" width="4.5" height="18" rx="2.25" fill="#2563EB"/>
+<text x="71" y="138.6" font-size="12.8" font-weight="700" fill="#1F2937">conversations</text>
+<text x="695" y="138.6" font-size="10.4" fill="#64748B" text-anchor="end">会话：id / title / created_at / updated_at</text>
+<rect x="48" y="162" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="173" width="4.5" height="18" rx="2.25" fill="#2563EB"/>
+<text x="71" y="186.6" font-size="12.8" font-weight="700" fill="#1F2937">messages</text>
+<text x="695" y="186.6" font-size="10.4" fill="#64748B" text-anchor="end">消息：role(user/assistant/tool) / content / tool_calls_json</text>
+<rect x="48" y="210" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="221" width="4.5" height="18" rx="2.25" fill="#2563EB"/>
+<text x="71" y="234.6" font-size="12.8" font-weight="700" fill="#1F2937">runs</text>
+<text x="695" y="234.6" font-size="10.4" fill="#64748B" text-anchor="end">一次执行：status / stop_reason / error / user_message</text>
+<rect x="48" y="258" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="269" width="4.5" height="18" rx="2.25" fill="#2563EB"/>
+<text x="71" y="282.6" font-size="12.8" font-weight="700" fill="#1F2937">events</text>
+<text x="695" y="282.6" font-size="10.4" fill="#64748B" text-anchor="end">事件流：sequence / type / data_json（Trace 的事实来源）</text>
+<rect x="48" y="306" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="317" width="4.5" height="18" rx="2.25" fill="#2563EB"/>
+<text x="71" y="330.6" font-size="12.8" font-weight="700" fill="#1F2937">checkpoints</text>
+<text x="695" y="330.6" font-size="10.4" fill="#64748B" text-anchor="end">检查点：run_id 主键，data_json 保存恢复所需状态</text>
+<linearGradient id="g89" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F4FDF9"/><stop offset="1" stop-color="#E6F8F0"/></linearGradient>
+<rect x="756" y="56" width="716" height="306" rx="24" fill="url(#g89)" stroke="#B4E5D0" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="772" y="70" width="26" height="26" rx="9" fill="#0E9F6E"/>
+<text x="785" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="806" y="86" font-size="14.5" font-weight="700" fill="#0E9F6E">记忆、知识与任务（5 张）</text>
+<text x="806" y="102" font-size="11.5" fill="#7C8BA1">全部采用「候选 → 审核 → 生效」</text>
+<rect x="776" y="114" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="125" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
+<text x="799" y="138.6" font-size="12.8" font-weight="700" fill="#1F2937">memories</text>
+<text x="1439" y="138.6" font-size="10.4" fill="#64748B" text-anchor="end">长期记忆：id / data_json / status（candidate/active/…）</text>
+<rect x="776" y="162" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="173" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
+<text x="799" y="186.6" font-size="12.8" font-weight="700" fill="#1F2937">memories_fts</text>
+<text x="1439" y="186.6" font-size="10.4" fill="#64748B" text-anchor="end">FTS5 trigram 全文索引（检索用，可重建）</text>
+<rect x="776" y="210" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="221" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
+<text x="799" y="234.6" font-size="12.8" font-weight="700" fill="#1F2937">memory_vectors</text>
+<text x="1439" y="234.6" font-size="10.4" fill="#64748B" text-anchor="end">可选向量索引（嵌入模型开启后使用）</text>
+<rect x="776" y="258" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="269" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
+<text x="799" y="282.6" font-size="12.8" font-weight="700" fill="#1F2937">wiki_entries</text>
+<text x="1439" y="282.6" font-size="10.4" fill="#64748B" text-anchor="end">项目 Wiki：来源、版本、审核状态</text>
+<rect x="776" y="306" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="317" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
+<text x="799" y="330.6" font-size="12.8" font-weight="700" fill="#1F2937">tasks</text>
+<text x="1439" y="330.6" font-size="10.4" fill="#64748B" text-anchor="end">任务：Spec（目标/约束/验收）、步骤、spec_revision</text>
+<line x1="760" y1="362" x2="760" y2="386" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<linearGradient id="g90" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFFBF3"/><stop offset="1" stop-color="#FEF2DF"/></linearGradient>
+<rect x="28" y="390" width="700" height="332" rx="24" fill="url(#g90)" stroke="#F5D9AE" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="404" width="26" height="26" rx="9" fill="#C97A0A"/>
+<text x="57" y="421.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="78" y="420" font-size="14.5" font-weight="700" fill="#C97A0A">治理与安全（6 张）</text>
+<text x="78" y="436" font-size="11.5" fill="#7C8BA1">审批、权限、证据、产物、自动化</text>
+<rect x="48" y="448" width="660" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="459" width="4.5" height="16" rx="2.25" fill="#C97A0A"/>
+<text x="71" y="471.5" font-size="12.6" font-weight="700" fill="#1F2937">approvals</text>
+<text x="695" y="471.5" font-size="10.2" fill="#64748B" text-anchor="end">审批单：tool_name / arguments / status / resolution_scope</text>
+<rect x="48" y="492" width="660" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="503" width="4.5" height="16" rx="2.25" fill="#C97A0A"/>
+<text x="71" y="515.5" font-size="12.6" font-weight="700" fill="#1F2937">permission_rules</text>
+<text x="695" y="515.5" font-size="10.2" fill="#64748B" text-anchor="end">持久授权规则：作用域 + HMAC 绑定完整参数</text>
+<rect x="48" y="536" width="660" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="547" width="4.5" height="16" rx="2.25" fill="#C97A0A"/>
+<text x="71" y="559.5" font-size="12.6" font-weight="700" fill="#1F2937">evidence</text>
+<text x="695" y="559.5" font-size="10.2" fill="#64748B" text-anchor="end">工具结果原文 + content_sha256（核对依据）</text>
+<rect x="48" y="580" width="660" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="591" width="4.5" height="16" rx="2.25" fill="#C97A0A"/>
+<text x="71" y="603.5" font-size="12.6" font-weight="700" fill="#1F2937">artifacts</text>
+<text x="695" y="603.5" font-size="10.2" fill="#64748B" text-anchor="end">交付物元数据：filename / mime_type / sha256</text>
+<rect x="48" y="624" width="660" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="635" width="4.5" height="16" rx="2.25" fill="#C97A0A"/>
+<text x="71" y="647.5" font-size="12.6" font-weight="700" fill="#1F2937">automations / automation_occurrences</text>
+<text x="695" y="647.5" font-size="10.2" fill="#64748B" text-anchor="end">定时任务 + 幂等认领记录（唯一键去重）</text>
+<linearGradient id="g91" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FAF8FF"/><stop offset="1" stop-color="#F1EBFF"/></linearGradient>
+<rect x="756" y="390" width="716" height="332" rx="24" fill="url(#g91)" stroke="#D5C8F8" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="772" y="404" width="26" height="26" rx="9" fill="#6D4AE0"/>
+<text x="785" y="421.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="806" y="420" font-size="14.5" font-weight="700" fill="#6D4AE0">Skill 自进化 + 辅助表（6 张）</text>
+<text x="806" y="436" font-size="11.5" fill="#7C8BA1">RSI 实验链路与键值配置</text>
+<rect x="776" y="448" width="676" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="459" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="799" y="471.5" font-size="12.6" font-weight="700" fill="#1F2937">skill_candidates</text>
+<text x="1439" y="471.5" font-size="10.2" fill="#64748B" text-anchor="end">Skill 候选：来源 Run、步骤签名、状态 observing/ready/…</text>
+<rect x="776" y="492" width="676" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="503" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="799" y="515.5" font-size="12.6" font-weight="700" fill="#1F2937">skill_versions</text>
+<text x="1439" y="515.5" font-size="10.2" fill="#64748B" text-anchor="end">Skill 历史版本（可恢复，恢复即生成新版本号）</text>
+<rect x="776" y="536" width="676" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="547" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="799" y="559.5" font-size="12.6" font-weight="700" fill="#1F2937">skill_experiments</text>
+<text x="1439" y="559.5" font-size="10.2" fill="#64748B" text-anchor="end">RSI 实验：suite、阶段、parent/winner 版本</text>
+<rect x="776" y="580" width="676" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="591" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="799" y="603.5" font-size="12.6" font-weight="700" fill="#1F2937">skill_cases</text>
+<text x="1439" y="603.5" font-size="10.2" fill="#64748B" text-anchor="end">从真实 Run 重建的可重放评测用例（防泄漏）</text>
+<rect x="776" y="624" width="676" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="635" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="799" y="647.5" font-size="12.6" font-weight="700" fill="#1F2937">kv</text>
+<text x="1439" y="647.5" font-size="10.2" fill="#64748B" text-anchor="end">键值存储：model_settings、mcp 配置、会话摘要等</text>
+<rect x="776" y="668" width="676" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="785" y="679" width="4.5" height="16" rx="2.25" fill="#6D4AE0"/>
+<text x="799" y="691.5" font-size="12.6" font-weight="700" fill="#1F2937">schema_migrations</text>
+<text x="1439" y="691.5" font-size="10.2" fill="#64748B" text-anchor="end">迁移记录（当前 user_version=6）</text>
+<text x="760" y="752" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">另有 2 张 FTS 辅助表（messages_fts / memories_fts）与 1 张向量表；数据库升级前会用 VACUUM INTO 自动备份</text>
+<text x="760" y="778" font-size="12" fill="#94A3B8" text-anchor="middle" font-weight="400">SQLite 用 WAL 模式 + 每次操作独立连接 + busy_timeout=15000，跨线程写入用 BEGIN IMMEDIATE 事务</text>
+</svg>

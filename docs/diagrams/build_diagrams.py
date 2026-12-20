@@ -1669,6 +1669,370 @@ def build_deployment() -> str:
     return svg_doc(W, H, b)
 
 
+# ============================================================ 25 beginner-01 ====
+def build_beginner_map() -> str:
+    W, H = 1520, 700
+    b: list[str] = header(W, "新手导览 · 系统全景与最小词汇表")
+
+    ya = 56
+    b.append(container(28, ya, 1444, block_h(1, 84, 0), "A", "先记住这张图：用户说一句话，系统里发生了什么", "blue",
+                       subtitle="从左到右、从上到下，就是一次请求的生命周期"))
+    flow = [
+        ("① 用户输入", "在桌面端输入一句话\n（对话页输入框）"),
+        ("② 前端发 RPC", "WebSocket 发 JSON-RPC\nconversation.send"),
+        ("③ Host 建 Run", "写消息、建 Run 记录\n状态 pending → running"),
+        ("④ Agent Loop", "预算 → 上下文 → 检查点\n→ 模型 → 工具"),
+        ("⑤ 结果回前端", "流式 token + 事件广播\n对话页实时刷新"),
+    ]
+    fw = (1444 - 40 - 4 * 20) / 5
+    for i, (t, s) in enumerate(flow):
+        x = 48 + i * (fw + 20)
+        b.append(card(x, ya + TOP, fw, 84, t, s, "blue", 13.5, 10.8))
+        if i < len(flow) - 1:
+            b.append(arrow_right(x + fw, x + fw + 20, ya + TOP + 42))
+
+    yb = ya + block_h(1, 84, 0) + 28
+    b.append(arrow_down(760, ya + block_h(1, 84, 0), yb))
+    hb = block_h(8, 30, 5)
+    rows_b = rows(yb + TOP, 4, 60, 10)
+    b.append(container(28, yb, 700, hb, "B", "两个进程，一个数据库", "teal",
+                       subtitle="先弄清它们各自的角色"))
+    proc = [
+        ("桌面端 desktop/", "Electron + React：你看到的界面，只负责展示和发请求"),
+        ("Host backend-java/", "Spring Boot：真正干活的进程，执行循环、工具、审批都在这里"),
+        ("SQLite 数据库", "backend-java/.ovi-agent-java/ovi-agent-java.db：唯一的事实来源"),
+        ("工作区 workspace/", "Agent 唯一能读写文件的目录（沙箱边界）"),
+    ]
+    for i, (t, s) in enumerate(proc):
+        b.append(card(48, rows_b[i], 660, 60, t, s, "teal", 13.2, 10.6))
+
+    b.append(container(756, yb, 716, hb, "C", "最容易混淆的 8 个词（先记住一句话版本）", "amber",
+                       subtitle="后面每一章都会展开讲"))
+    rows_c = rows(yb + TOP, 8, 30, 5)
+    words = [
+        ("Run", "一次完整的「用户请求 → 模型多轮 → 最终回答」执行记录"),
+        ("Tool Call", "模型说「我要调用 list_files」，Host 决定能不能执行"),
+        ("Checkpoint", "执行到某一步时的状态快照，用来中断后恢复"),
+        ("Approval", "敏感操作（写文件、执行命令）执行前要你点「允许」"),
+        ("Context / 上下文", "这一次发给模型的全部文字：系统提示 + 记忆 + 历史"),
+        ("Memory / 记忆", "跨会话保存、经你审核后才会被用到的长期事实"),
+        ("MCP", "一种标准协议，让外部工具服务接入（像给 Agent 装插件）"),
+        ("RSI", "让 Skill 通过 A/B 评测自动改进的机制，但发布必须人审"),
+    ]
+    for i, (t, s) in enumerate(words):
+        b.append(card(776, rows_c[i], 676, 30, t, s, "amber", 12.4, 10.0))
+
+    ny = yb + hb + 32
+    b.append(note_line(760, ny, "记住一句话：模型只负责「提议」，Host 负责「决策与执行」——所有权限、预算、沙箱都在 Host 侧",
+                       colour="#64748B", size=12.5))
+    b.append(note_line(760, ny + 26, "本文档所有图都是同一套配色：蓝=桌面端/入口 · 绿=Host 编排 · 紫=执行内核 · 橙=治理层 · 青=存储 · 红=外部资源",
+                       colour="#94A3B8", size=12))
+    return svg_doc(W, H, b)
+
+
+# ============================================================ 26 beginner-02 ====
+def build_beginner_start() -> str:
+    W, H = 1520, 780
+    b: list[str] = header(W, "启动与配置 · 从零把项目跑起来")
+
+    ya = 56
+    b.append(container(28, ya, 1444, block_h(1, 96, 0), "A", "本地启动三步走（新手照做即可）", "blue",
+                       subtitle="本机只保留代码和文档，构建/运行在服务器或 Docker 里做"))
+    steps = [
+        ("① 构建", "cd backend-java\nmvn -B test\nmvn -B package"),
+        ("② 配模型", "设置环境变量：\nOVI_AGENT_PROVIDER / MODEL\nBASE_URL / API_KEY"),
+        ("③ 启动", "java -jar target/ovi-agent-host.jar\n默认 127.0.0.1:8765\n浏览器打开 http://127.0.0.1:8765"),
+    ]
+    sw = (1444 - 40 - 2 * 20) / 3
+    for i, (t, s) in enumerate(steps):
+        x = 48 + i * (sw + 20)
+        b.append(card(x, ya + TOP, sw, 96, t, s, "blue", 14, 11))
+        if i < 2:
+            b.append(arrow_right(x + sw, x + sw + 20, ya + TOP + 48))
+
+    yb = ya + block_h(1, 96, 0) + 28
+    b.append(arrow_down(760, ya + block_h(1, 96, 0), yb))
+    rows_b = rows(yb + TOP, 8, 38, 6)
+    hb = block_h(8, 38, 6)
+    b.append(container(28, yb, 760, hb, "B", "配置从哪来？优先级从高到低", "amber",
+                       subtitle="桌面端设置页 > 环境变量 > application.yml 默认值"))
+    cfg = [
+        ("桌面端「设置」页", "model_settings.update 保存 provider / model / base_url / api_key"),
+        ("环境变量 OVI_AGENT_*", "OVI_AGENT_PROVIDER、OVI_AGENT_MODEL、OVI_AGENT_BASE_URL …"),
+        ("application.yml 默认值", "随 jar 打包的默认配置，兜底用"),
+        ("API Key 存哪", "macOS Keychain / Windows DPAPI / 环境变量，绝不写入 SQLite"),
+        ("数据目录", "OVI_AGENT_DATA_DIR 可覆盖，默认 backend-java/.ovi-agent-java"),
+    ]
+    for i, (t, s) in enumerate(cfg):
+        b.append(card(48, rows_b[i], 720, 38, t, s, "amber", 13.0, 10.5))
+
+    b.append(container(816, yb, 656, hb, "C", "关键环境变量一览（最常用的 8 个）", "teal",
+                       subtitle="完整清单见 application.yml"))
+    envs = [
+        ("OVI_AGENT_PROVIDER", "openai / qwen / deepseek / anthropic"),
+        ("OVI_AGENT_MODEL", "模型名，如 qwen4-35b-a3b"),
+        ("OVI_AGENT_BASE_URL", "OpenAI 兼容网关地址，形如 http://host:port/v1"),
+        ("OVI_AGENT_<PROVIDER>_API_KEY", "如 OVI_AGENT_QWEN_API_KEY（Linux 容器用这个）"),
+        ("OVI_AGENT_PORT / HOST", "默认 8765 / 127.0.0.1"),
+        ("OVI_AGENT_DATA_DIR", "数据目录（DB、记忆、产物、技能）"),
+        ("OVI_AGENT_WORKSPACE_DIR", "工作区（Agent 可读写范围）"),
+        ("OVI_AGENT_WEB_DIR", "内置前端静态目录（Docker 镜像用）"),
+    ]
+    for i, (t, s) in enumerate(envs):
+        b.append(card(836, rows_b[i], 616, 38, t, s, "teal", 12.4, 10.0))
+
+    ny = yb + hb + 30
+    b.append(note_line(760, ny, "验证是否成功：curl http://127.0.0.1:8765/health 返回 {\"status\":\"ok\",\"provider\":...,\"model\":...}",
+                       colour="#64748B", size=12.5))
+    b.append(note_line(760, ny + 26, "模型连通性测试：model_settings.test（不会把已保存的 Key 发给自定义地址；自定义网关请单独传入 api_key）",
+                       colour="#94A3B8", size=12))
+    return svg_doc(W, H, b)
+
+
+# ============================================================ 27 beginner-03 ====
+def build_beginner_flow() -> str:
+    W, H = 1520, 760
+    b: list[str] = header(W, "首次对话 · 一条消息的完整旅程（带字段级解释）")
+
+    ya = 56
+    b.append(container(28, ya, 1444, block_h(1, 80, 0), "A", "前端视角：用户点了「发送」之后", "blue",
+                       subtitle="rpc.ts 维护请求 ID 与 pending；同一连接接收事件推送"))
+    steps = [
+        ("① 输入", "textarea 内容\n+ 选择执行/计划模式"),
+        ("② rpc.call", "conversation.send\n{conversation_id, content, mode}"),
+        ("③ 等响应", "长任务超时 30 分钟\n期间流式 delta 实时渲染"),
+        ("④ 事件刷新", "agent.event 到达\nReact Query 缓存失效重拉"),
+        ("⑤ 看到结果", "回答文本 + 工具调用卡片\n+ 用量与预算"),
+    ]
+    fw = (1444 - 40 - 4 * 20) / 5
+    for i, (t, s) in enumerate(steps):
+        x = 48 + i * (fw + 20)
+        b.append(card(x, ya + TOP, fw, 80, t, s, "blue", 13.2, 10.6))
+        if i < 4:
+            b.append(arrow_right(x + fw, x + fw + 20, ya + TOP + 40))
+
+    yb = ya + block_h(1, 80, 0) + 28
+    b.append(arrow_down(760, ya + block_h(1, 80, 0), yb))
+    rows_b = rows(yb + TOP, 4, 44, 8)
+    hb = block_h(4, 44, 8)
+    b.append(container(28, yb, 760, hb, "B", "Host 视角：conversation.send 里依次做了什么", "teal",
+                       subtitle="这是理解整个项目最重要的一条链路"))
+    host = [
+        ("1. 校验与落库", "required(conversation_id/content) → 写入 messages(role=user)"),
+        ("2. 建 Run", "runs 表新增一行：status=pending，记录 user_message"),
+        ("3. 提交执行", "线程池提交 executeRun，状态 running，发 agent_started 事件"),
+        ("4. 组装上下文", "system prompt + 记忆/Wiki/任务/Skill 目录 + 历史 → prepare"),
+    ]
+    for i, (t, s) in enumerate(host):
+        b.append(card(48, rows_b[i], 720, 44, t, s, "teal", 13.2, 10.6))
+
+    b.append(container(816, yb, 656, hb, "C", "返回给前端的结果长什么样", "purple",
+                       subtitle="conversation.send 的 result 字段"))
+    res = [
+        ("conversation_id", "会话 ID（后续继续对话要用）"),
+        ("content", "模型最终回答文本（null 表示还没产出）"),
+        ("run", "本次 Run 记录：id / status / stop_reason / 用量…"),
+        ("result", "完整执行结果：final_message / usage / events 等"),
+    ]
+    for i, (t, s) in enumerate(res):
+        b.append(card(836, rows_b[i], 616, 44, t, s, "purple", 13.2, 10.6))
+
+    yc = yb + hb + 28
+    b.append(container(28, yc, 1444, block_h(1, 70, 0), "D", "模型调用这一步：三种协议统一成一个 ModelReply", "rose",
+                       subtitle="content + reasoning + tool_calls + usage"))
+    protos = [
+        ("OpenAI Chat Completions", "/chat/completions，SSE 流式；qwen/deepseek 的 reasoning_content"),
+        ("OpenAI Responses", "api_style=responses 时走 /responses"),
+        ("Anthropic Messages", "/messages，system 顶层字段 + tool_use/tool_result 块"),
+    ]
+    pw = (1444 - 40 - 2 * 20) / 3
+    for i, (t, s) in enumerate(protos):
+        x = 48 + i * (pw + 20)
+        b.append(card(x, yc + TOP, pw, 70, t, s, "rose", 13.2, 10.6))
+
+    ny = yc + block_h(1, 70, 0) + 30
+    b.append(note_line(760, ny, "如果模型返回了 tool_calls：逐个执行 → 结果作为 tool 消息写回 → 进入下一轮循环（详见 4.1 与 7.2）",
+                       colour="#64748B", size=12.5))
+    return svg_doc(W, H, b)
+
+
+# ============================================================ 28 beginner-04 ====
+def build_beginner_tables() -> str:
+    W, H = 1520, 860
+    b: list[str] = header(W, "数据模型 · SQLite 的 21 张表（schema v6）与 2 张辅助表")
+
+    ya = 56
+    rows_a = rows(ya + TOP, 5, 40, 8)
+    ha = block_h(5, 40, 8)
+    b.append(container(28, ya, 700, ha, "A", "会话与执行（最核心的 5 张）", "blue",
+                       subtitle="对话、消息、运行、事件、检查点"))
+    core = [
+        ("conversations", "会话：id / title / created_at / updated_at"),
+        ("messages", "消息：role(user/assistant/tool) / content / tool_calls_json"),
+        ("runs", "一次执行：status / stop_reason / error / user_message"),
+        ("events", "事件流：sequence / type / data_json（Trace 的事实来源）"),
+        ("checkpoints", "检查点：run_id 主键，data_json 保存恢复所需状态"),
+    ]
+    for i, (t, s) in enumerate(core):
+        b.append(card(48, rows_a[i], 660, 40, t, s, "blue", 12.8, 10.4))
+
+    b.append(container(756, ya, 716, ha, "B", "记忆、知识与任务（5 张）", "teal",
+                       subtitle="全部采用「候选 → 审核 → 生效」"))
+    know = [
+        ("memories", "长期记忆：id / data_json / status（candidate/active/…）"),
+        ("memories_fts", "FTS5 trigram 全文索引（检索用，可重建）"),
+        ("memory_vectors", "可选向量索引（嵌入模型开启后使用）"),
+        ("wiki_entries", "项目 Wiki：来源、版本、审核状态"),
+        ("tasks", "任务：Spec（目标/约束/验收）、步骤、spec_revision"),
+    ]
+    for i, (t, s) in enumerate(know):
+        b.append(card(776, rows_a[i], 676, 40, t, s, "teal", 12.8, 10.4))
+
+    yb = ya + ha + 28
+    b.append(arrow_down(760, ya + ha, yb))
+    rows_b = rows(yb + TOP, 6, 38, 6)
+    hb = block_h(6, 38, 6)
+    b.append(container(28, yb, 700, hb, "C", "治理与安全（6 张）", "amber",
+                       subtitle="审批、权限、证据、产物、自动化"))
+    gov = [
+        ("approvals", "审批单：tool_name / arguments / status / resolution_scope"),
+        ("permission_rules", "持久授权规则：作用域 + HMAC 绑定完整参数"),
+        ("evidence", "工具结果原文 + content_sha256（核对依据）"),
+        ("artifacts", "交付物元数据：filename / mime_type / sha256"),
+        ("automations / automation_occurrences", "定时任务 + 幂等认领记录（唯一键去重）"),
+    ]
+    for i, (t, s) in enumerate(gov):
+        b.append(card(48, rows_b[i], 660, 38, t, s, "amber", 12.6, 10.2))
+
+    b.append(container(756, yb, 716, hb, "D", "Skill 自进化 + 辅助表（6 张）", "purple",
+                       subtitle="RSI 实验链路与键值配置"))
+    skill = [
+        ("skill_candidates", "Skill 候选：来源 Run、步骤签名、状态 observing/ready/…"),
+        ("skill_versions", "Skill 历史版本（可恢复，恢复即生成新版本号）"),
+        ("skill_experiments", "RSI 实验：suite、阶段、parent/winner 版本"),
+        ("skill_cases", "从真实 Run 重建的可重放评测用例（防泄漏）"),
+        ("kv", "键值存储：model_settings、mcp 配置、会话摘要等"),
+        ("schema_migrations", "迁移记录（当前 user_version=6）"),
+    ]
+    for i, (t, s) in enumerate(skill):
+        b.append(card(776, rows_b[i], 676, 38, t, s, "purple", 12.6, 10.2))
+
+    ny = yb + hb + 30
+    b.append(note_line(760, ny, "另有 2 张 FTS 辅助表（messages_fts / memories_fts）与 1 张向量表；数据库升级前会用 VACUUM INTO 自动备份",
+                       colour="#64748B", size=12.5))
+    b.append(note_line(760, ny + 26, "SQLite 用 WAL 模式 + 每次操作独立连接 + busy_timeout=15000，跨线程写入用 BEGIN IMMEDIATE 事务",
+                       colour="#94A3B8", size=12))
+    return svg_doc(W, H, b)
+
+
+# ============================================================ 29 beginner-05 ====
+def build_beginner_rpc() -> str:
+    W, H = 1520, 1120
+    b: list[str] = header(W, "RPC 地图 · 70 个 JSON-RPC 方法按功能分组")
+
+    groups = [
+        ("系统与模型", "blue", ["system.info", "system.restart", "model_settings.get", "model_settings.update", "model_settings.test"]),
+        ("会话", "teal", ["conversation.list", "conversation.get", "conversation.search", "conversation.create",
+                        "conversation.send", "conversation.rename", "conversation.delete"]),
+        ("运行与追踪", "purple", ["run.list", "run.get", "run.cancel", "run.interrupt", "run.recover", "trace.get"]),
+        ("自动化", "amber", ["automation.list", "automation.get", "automation.create", "automation.pause",
+                           "automation.resume", "automation.cancel"]),
+        ("审批", "rose", ["approval.list", "approval.get", "approval.approve", "approval.deny"]),
+        ("交付物", "cyan", ["artifact.list", "artifact.get"]),
+        ("长期记忆", "teal", ["memory.list", "memory.propose", "memory.revise", "memory.approve",
+                           "memory.quarantine", "memory.history"]),
+        ("Wiki", "blue", ["wiki.list", "wiki.get", "wiki.propose", "wiki.approve", "wiki.quarantine", "wiki.history"]),
+        ("任务与候选", "purple", ["task.list", "task.get", "task.spec_revise", "task.plan_accept", "task.plan_reject",
+                              "skill_candidate.review", "skill_candidate.quarantine"]),
+        ("电脑操作", "amber", ["computer.status", "computer.request_permission", "computer.latest_observation"]),
+        ("扩展管理", "cyan", ["extension.list", "extension.import.preview", "extension.import.apply",
+                           "mcp.add", "mcp.set_enabled", "mcp.delete"]),
+        ("Skill 与 RSI", "rose", ["skill.install", "skill.history", "skill.restore", "skill.set_enabled", "skill.delete",
+                                "skill_rsi.start", "skill_rsi.history", "skill_rsi.dataset", "skill_rsi.monitor",
+                                "skill_rsi.cancel", "skill_rsi.review", "skill_rsi.rollback"]),
+    ]
+    col_w = (1444 - 40 - 2 * 20) / 3
+    col_h = 238
+    for gi, (title, colour, items) in enumerate(groups):
+        col = gi % 3
+        row = gi // 3
+        x = 48 + col * (col_w + 20)
+        y = 56 + row * (col_h + 14)
+        b.append(container(x - 20, y, col_w + 40, col_h, str(gi + 1), title, colour,
+                           subtitle=f"{len(items)} 个方法"))
+        for i, name in enumerate(items):
+            yy = y + TOP + i * 14.8
+            if yy > y + col_h - 14:
+                break
+            b.append(f'<text x="{x - 4}" y="{yy + 10}" font-size="11.4" fill="#334155">{esc(name)}</text>')
+
+    ny = 56 + 4 * (col_h + 14) + 6
+    b.append(note_line(760, ny, "70 个方法名称固定、参数与返回结构稳定：桌面端、测试、文档都按这份清单对齐；新增方法需同时更新契约测试",
+                       colour="#64748B", size=12.5))
+    return svg_doc(W, H, b)
+
+
+def build_beginner_tests() -> str:
+    W, H = 1520, 700
+    b: list[str] = header(W, "测试地图 · 66 个 JUnit 用例都在测什么")
+
+    ya = 56
+    rows_a = rows(ya + TOP, 4, 42, 8)
+    ha = block_h(4, 42, 8)
+    b.append(container(28, ya, 760, ha, "A", "核心不变量测试（CoreRuntimeTest 27 个）", "blue",
+                       subtitle="预算 / 压缩 / 审批 / 沙箱 / 记忆 / Wiki / 任务"))
+    core = [
+        ("预算三级", "runBudgetWarnsFinalizesAndStops：warning→finalizing→hard"),
+        ("压缩闸门", "contextCompactsOldRounds… · stepContextCompactsGrowingToolHistory"),
+        ("审批 HMAC", "permissionRules 三个用例：作用域优先级 + 参数绑定"),
+        ("沙箱 / 检查点", "sandboxConfinesPathsAndEnvironment · checkpointCanBeClonedForRecovery"),
+    ]
+    for i, (t, s) in enumerate(core):
+        b.append(card(48, rows_a[i], 720, 42, t, s, "blue", 13.2, 10.6))
+
+    b.append(container(816, ya, 656, ha, "B", "RPC 与端到端（ApplicationTest 21 个）", "teal",
+                       subtitle="70 个方法契约、审批流、恢复、自动化、用量"))
+    rpc = [
+        ("契约", "implementedMethods 包含全部 70 个 RPC_METHODS"),
+        ("恢复", "runInterruptAndRecoverFlow · recoveredRunBudget…"),
+        ("用量", "multiStepUsageIsAggregatedPerStep… · emptyToolOutput…"),
+        ("自动化 / 技能", "automationLifecycle · skillLearningNeverAutoPromotes"),
+    ]
+    for i, (t, s) in enumerate(rpc):
+        b.append(card(836, rows_a[i], 616, 42, t, s, "teal", 13.2, 10.6))
+
+    yb = ya + ha + 28
+    b.append(arrow_down(760, ya + ha, yb))
+    rows_b = rows(yb + TOP, 4, 42, 8)
+    hb = block_h(4, 42, 8)
+    b.append(container(28, yb, 760, hb, "C", "Skill / RSI 与基础（SkillAnalysisTest 6 + SkillRsiTest 6）", "purple",
+                       subtitle="统计检验、指纹、单点编辑、发布门槛"))
+    sk = [
+        ("分析统计", "bootstrap CI、符号检验、Shapley 归因、诊断"),
+        ("指纹", "fingerprintMatchesCanonicalJson：规范化 JSON 哈希"),
+        ("RSI 编辑", "单点锚点编辑、消融、决策门槛、留出集防泄漏"),
+        ("流程", "SkillRsiTest 6 个用例覆盖 snapshot → dataset → evolve → review"),
+    ]
+    for i, (t, s) in enumerate(sk):
+        b.append(card(48, rows_b[i], 720, 42, t, s, "purple", 13.2, 10.6))
+
+    b.append(container(816, yb, 656, hb, "D", "Web / 数据库 / 骨架（6 个）", "amber",
+                       subtitle="启动、静态资源、Origin 校验、schema 与备份"))
+    web = [
+        ("WebBundleTest 2", "内置前端可访问 + /rpc 拒绝非白名单 Origin"),
+        ("DatabaseTest 2", "schema v6 / 21 表 / FTS5 / 升级备份"),
+        ("SkeletonTest 2", "Spring Boot 上下文启动 + /health"),
+        ("新增回归", "emptyToolOutputIsSentAsEmptyStringNotJsonNull"),
+    ]
+    for i, (t, s) in enumerate(web):
+        b.append(card(836, rows_b[i], 616, 42, t, s, "amber", 13.2, 10.6))
+
+    ny = yb + hb + 30
+    b.append(note_line(760, ny, "运行：cd backend-java && mvn -B test（66 passed）；每修一个 bug 都先补一个会失败的测试，再修到通过",
+                       colour="#64748B", size=12.5))
+    return svg_doc(W, H, b)
+
+
 def main() -> None:
     builders = {
         "architecture-overview.svg": build_overview,
@@ -1695,6 +2059,12 @@ def main() -> None:
         "security-layers.svg": build_security,
         "rsi-engines.svg": build_rsi_engines,
         "deployment.svg": build_deployment,
+        "beginner-map.svg": build_beginner_map,
+        "beginner-start.svg": build_beginner_start,
+        "beginner-flow.svg": build_beginner_flow,
+        "beginner-tables.svg": build_beginner_tables,
+        "beginner-rpc.svg": build_beginner_rpc,
+        "beginner-tests.svg": build_beginner_tests,
     }
     for name, fn in builders.items():
         path = OUT / name

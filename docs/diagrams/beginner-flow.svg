@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="760" viewBox="0 0 1520 760" font-family="'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+<defs>
+  <filter id="shadowCard" x="-20%" y="-30%" width="140%" height="170%">
+    <feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#0F172A" flood-opacity="0.10"/>
+  </filter>
+  <filter id="shadowBox" x="-6%" y="-8%" width="112%" height="122%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08"/>
+  </filter>
+  <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#8FA3BF"/>
+  </marker>
+  <marker id="arrowHeadSoft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 1 1.5 L 8.5 5 L 1 8.5 Z" fill="#B6C4D8"/>
+  </marker>
+</defs>
+<rect width="1520" height="760" fill="#FFFFFF"/>
+<circle cx="33" cy="30" r="5" fill="#2563EB"/>
+<text x="43" y="34" font-size="12" fill="#5B6B82">桌面端 / 接入</text>
+<circle cx="137.4" cy="30" r="5" fill="#0E9F6E"/>
+<text x="147.4" y="34" font-size="12" fill="#5B6B82">Host 编排</text>
+<circle cx="223.32" cy="30" r="5" fill="#6D4AE0"/>
+<text x="233.32" y="34" font-size="12" fill="#5B6B82">执行内核</text>
+<circle cx="301.32" cy="30" r="5" fill="#C97A0A"/>
+<text x="311.32" y="34" font-size="12" fill="#5B6B82">Harness 治理</text>
+<circle cx="407.4" cy="30" r="5" fill="#0B8DB3"/>
+<text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
+<circle cx="497.4" cy="30" r="5" fill="#D64550"/>
+<text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">首次对话 · 一条消息的完整旅程（带字段级解释）</text>
+<linearGradient id="g84" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
+<rect x="28" y="56" width="1444" height="154" rx="24" fill="url(#g84)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
+<text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">前端视角：用户点了「发送」之后</text>
+<text x="78" y="102" font-size="11.5" fill="#7C8BA1">rpc.ts 维护请求 ID 与 pending；同一连接接收事件推送</text>
+<rect x="48.0" y="114" width="264.8" height="80" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57.0" y="125" width="4.5" height="58" rx="2.25" fill="#2563EB"/>
+<text x="71.0" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">① 输入</text>
+<text x="71.0" y="154.2" font-size="10.6" fill="#64748B">textarea 内容</text>
+<text x="71.0" y="168.79999999999998" font-size="10.6" fill="#64748B">+ 选择执行/计划模式</text>
+<line x1="312.8" y1="154" x2="328.8" y2="154" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="332.8" y="114" width="264.8" height="80" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="341.8" y="125" width="4.5" height="58" rx="2.25" fill="#2563EB"/>
+<text x="355.8" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">② rpc.call</text>
+<text x="355.8" y="154.2" font-size="10.6" fill="#64748B">conversation.send</text>
+<text x="355.8" y="168.79999999999998" font-size="10.6" fill="#64748B">{conversation_id, content, mode}</text>
+<line x1="597.6" y1="154" x2="613.6" y2="154" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="617.6" y="114" width="264.8" height="80" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="626.6" y="125" width="4.5" height="58" rx="2.25" fill="#2563EB"/>
+<text x="640.6" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">③ 等响应</text>
+<text x="640.6" y="154.2" font-size="10.6" fill="#64748B">长任务超时 30 分钟</text>
+<text x="640.6" y="168.79999999999998" font-size="10.6" fill="#64748B">期间流式 delta 实时渲染</text>
+<line x1="882.4000000000001" y1="154" x2="898.4000000000001" y2="154" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="902.4000000000001" y="114" width="264.8" height="80" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="911.4000000000001" y="125" width="4.5" height="58" rx="2.25" fill="#2563EB"/>
+<text x="925.4000000000001" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">④ 事件刷新</text>
+<text x="925.4000000000001" y="154.2" font-size="10.6" fill="#64748B">agent.event 到达</text>
+<text x="925.4000000000001" y="168.79999999999998" font-size="10.6" fill="#64748B">React Query 缓存失效重拉</text>
+<line x1="1167.2" y1="154" x2="1183.2" y2="154" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<rect x="1187.2" y="114" width="264.8" height="80" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="1196.2" y="125" width="4.5" height="58" rx="2.25" fill="#2563EB"/>
+<text x="1210.2" y="137.0" font-size="13.2" font-weight="700" fill="#1F2937">⑤ 看到结果</text>
+<text x="1210.2" y="154.2" font-size="10.6" fill="#64748B">回答文本 + 工具调用卡片</text>
+<text x="1210.2" y="168.79999999999998" font-size="10.6" fill="#64748B">+ 用量与预算</text>
+<line x1="760" y1="210" x2="760" y2="234" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
+<linearGradient id="g85" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F4FDF9"/><stop offset="1" stop-color="#E6F8F0"/></linearGradient>
+<rect x="28" y="238" width="760" height="274" rx="24" fill="url(#g85)" stroke="#B4E5D0" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="252" width="26" height="26" rx="9" fill="#0E9F6E"/>
+<text x="57" y="269.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="78" y="268" font-size="14.5" font-weight="700" fill="#0E9F6E">Host 视角：conversation.send 里依次做了什么</text>
+<text x="78" y="284" font-size="11.5" fill="#7C8BA1">这是理解整个项目最重要的一条链路</text>
+<rect x="48" y="296" width="720" height="44" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="307" width="4.5" height="22" rx="2.25" fill="#0E9F6E"/>
+<text x="71" y="322.8" font-size="13.2" font-weight="700" fill="#1F2937">1. 校验与落库</text>
+<text x="755" y="322.8" font-size="10.6" fill="#64748B" text-anchor="end">required(conversation_id/content) → 写入 messages(role=user)</text>
+<rect x="48" y="348" width="720" height="44" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="359" width="4.5" height="22" rx="2.25" fill="#0E9F6E"/>
+<text x="71" y="374.8" font-size="13.2" font-weight="700" fill="#1F2937">2. 建 Run</text>
+<text x="755" y="374.8" font-size="10.6" fill="#64748B" text-anchor="end">runs 表新增一行：status=pending，记录 user_message</text>
+<rect x="48" y="400" width="720" height="44" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="411" width="4.5" height="22" rx="2.25" fill="#0E9F6E"/>
+<text x="71" y="426.8" font-size="13.2" font-weight="700" fill="#1F2937">3. 提交执行</text>
+<text x="755" y="426.8" font-size="10.6" fill="#64748B" text-anchor="end">线程池提交 executeRun，状态 running，发 agent_started 事件</text>
+<rect x="48" y="452" width="720" height="44" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57" y="463" width="4.5" height="22" rx="2.25" fill="#0E9F6E"/>
+<text x="71" y="478.8" font-size="13.2" font-weight="700" fill="#1F2937">4. 组装上下文</text>
+<text x="755" y="478.8" font-size="10.6" fill="#64748B" text-anchor="end">system prompt + 记忆/Wiki/任务/Skill 目录 + 历史 → prepare</text>
+<linearGradient id="g86" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FAF8FF"/><stop offset="1" stop-color="#F1EBFF"/></linearGradient>
+<rect x="816" y="238" width="656" height="274" rx="24" fill="url(#g86)" stroke="#D5C8F8" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="832" y="252" width="26" height="26" rx="9" fill="#6D4AE0"/>
+<text x="845" y="269.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="866" y="268" font-size="14.5" font-weight="700" fill="#6D4AE0">返回给前端的结果长什么样</text>
+<text x="866" y="284" font-size="11.5" fill="#7C8BA1">conversation.send 的 result 字段</text>
+<rect x="836" y="296" width="616" height="44" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="845" y="307" width="4.5" height="22" rx="2.25" fill="#6D4AE0"/>
+<text x="859" y="322.8" font-size="13.2" font-weight="700" fill="#1F2937">conversation_id</text>
+<text x="1439" y="322.8" font-size="10.6" fill="#64748B" text-anchor="end">会话 ID（后续继续对话要用）</text>
+<rect x="836" y="348" width="616" height="44" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="845" y="359" width="4.5" height="22" rx="2.25" fill="#6D4AE0"/>
+<text x="859" y="374.8" font-size="13.2" font-weight="700" fill="#1F2937">content</text>
+<text x="1439" y="374.8" font-size="10.6" fill="#64748B" text-anchor="end">模型最终回答文本（null 表示还没产出）</text>
+<rect x="836" y="400" width="616" height="44" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="845" y="411" width="4.5" height="22" rx="2.25" fill="#6D4AE0"/>
+<text x="859" y="426.8" font-size="13.2" font-weight="700" fill="#1F2937">run</text>
+<text x="1439" y="426.8" font-size="10.6" fill="#64748B" text-anchor="end">本次 Run 记录：id / status / stop_reason / 用量…</text>
+<rect x="836" y="452" width="616" height="44" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="845" y="463" width="4.5" height="22" rx="2.25" fill="#6D4AE0"/>
+<text x="859" y="478.8" font-size="13.2" font-weight="700" fill="#1F2937">result</text>
+<text x="1439" y="478.8" font-size="10.6" fill="#64748B" text-anchor="end">完整执行结果：final_message / usage / events 等</text>
+<linearGradient id="g87" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFF6F6"/><stop offset="1" stop-color="#FEEAEC"/></linearGradient>
+<rect x="28" y="540" width="1444" height="144" rx="24" fill="url(#g87)" stroke="#F5C4C8" stroke-width="1.6" filter="url(#shadowBox)"/>
+<rect x="44" y="554" width="26" height="26" rx="9" fill="#D64550"/>
+<text x="57" y="571.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="78" y="570" font-size="14.5" font-weight="700" fill="#D64550">模型调用这一步：三种协议统一成一个 ModelReply</text>
+<text x="78" y="586" font-size="11.5" fill="#7C8BA1">content + reasoning + tool_calls + usage</text>
+<rect x="48.0" y="598" width="454.6666666666667" height="70" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="57.0" y="609" width="4.5" height="48" rx="2.25" fill="#D64550"/>
+<text x="71.0" y="621.0" font-size="13.2" font-weight="700" fill="#1F2937">OpenAI Chat Completions</text>
+<text x="71.0" y="638.2" font-size="10.6" fill="#64748B">/chat/completions，SSE 流式；qwen/deepseek 的 reasoning_content</text>
+<rect x="522.6666666666667" y="598" width="454.6666666666667" height="70" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="531.6666666666667" y="609" width="4.5" height="48" rx="2.25" fill="#D64550"/>
+<text x="545.6666666666667" y="621.0" font-size="13.2" font-weight="700" fill="#1F2937">OpenAI Responses</text>
+<text x="545.6666666666667" y="638.2" font-size="10.6" fill="#64748B">api_style=responses 时走 /responses</text>
+<rect x="997.3333333333334" y="598" width="454.6666666666667" height="70" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
+<rect x="1006.3333333333334" y="609" width="4.5" height="48" rx="2.25" fill="#D64550"/>
+<text x="1020.3333333333334" y="621.0" font-size="13.2" font-weight="700" fill="#1F2937">Anthropic Messages</text>
+<text x="1020.3333333333334" y="638.2" font-size="10.6" fill="#64748B">/messages，system 顶层字段 + tool_use/tool_result 块</text>
+<text x="760" y="714" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">如果模型返回了 tool_calls：逐个执行 → 结果作为 tool 消息写回 → 进入下一轮循环（详见 4.1 与 7.2）</text>
+</svg>

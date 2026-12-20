@@ -27,9 +27,9 @@ SITE = "https://blankbrains.github.io/Ovi-Agent-Java/"
 
 GUIDE = {
     "key": "java",
-    "label": "项目文档",
+    "label": "Java 版",
     "source": DOCS / "java" / "PROJECT_GUIDE.md",
-    "desc": "Spring Boot 3.5 + Java 17 + sqlite-jdbc 后端；Electron 桌面端；JSON-RPC 2.0 70 个方法；SQLite schema v6；审批/沙箱/记忆/Skill RSI。",
+    "desc": "面向新手的超详细项目指南：Spring Boot 3.5 + Java 17 + sqlite-jdbc 后端；Electron 桌面端；JSON-RPC 2.0 70 个方法；SQLite schema v6；审批/沙箱/记忆/Skill RSI；30 张架构图。",
 }
 
 
@@ -282,7 +282,7 @@ def render_doc(guide: dict) -> str:
     # external links open in a new tab
     body = body.replace('href="https://github.com/', 'target="_blank" rel="noopener" href="https://github.com/')
 
-    title = f'Ovi-Agent 项目文档 · {guide["label"]}'
+    title = 'Ovi-Agent 项目文档 · Java 版'
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -293,7 +293,7 @@ def render_doc(guide: dict) -> str:
 <style>{CSS}</style>
 </head>
 <body>
-{topbar("项目文档", guide["key"], "../")}
+{topbar("Java 版", guide["key"], "../")}
 <div class="layout">
   <aside class="sidebar" aria-label="文档目录">
     <h4>目录</h4>
@@ -365,7 +365,7 @@ def render_landing() -> str:
   <div class="cards">{cards}</div>
   <div class="foot" id="architecture">
     <h3 style="color:#1f2937;font-size:17px;font-weight:800;margin:0 0 16px">架构图</h3>
-    <p style="margin:0 0 10px">24 张彩色分层架构图，覆盖整体架构、Run 主循环、上下文压缩、审批、安全、记忆、RSI 与部署：<a href="java/#附录架构图索引">见文档附录</a>。</p>
+    <p style="margin:0 0 10px">30 张彩色分层架构图（含 6 张新手导览图），覆盖整体架构、Run 主循环、上下文压缩、审批、安全、记忆、RSI 与部署：<a href="java/#附录架构图索引">见文档附录</a>。</p>
     <p>仓库：<a target="_blank" rel="noopener" href="{REPO}">blankbrains/Ovi-Agent-Java</a> ｜ 站点：<code>{SITE}</code></p>
   </div>
 </div>
