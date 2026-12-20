@@ -449,10 +449,6 @@ backend-java/.ovi-agent-java/
 
 服务端还会主动推「通知」（没有 `id`）：`agent.event`（执行事件）、`approval.required`、`approval.resolved`、`artifact.created`。
 
-![压缩管线](diagrams/compression-pipeline.svg)
-
-*图：上下文压缩管线：预算推导链、四道闸门、阈值与不变量（`ContextManager` 逐条实现）*
-
 ---
 
 ## 七、Agent Runtime 与 Agent Loop
@@ -563,6 +559,10 @@ usage 归一化（含 OpenAI `cached_tokens`、`prompt_cache_hit_tokens`、Anthr
 - `trace.get`：按 sequence 返回事件（默认隐藏 `model_request.request`，`include_model_requests=true` 才返回完整请求），并用 `RunInsights.summarizeRunUsage` 汇总主模型 / 各辅助角色 / provider 总用量 / 预算状态（继承用量不重复计费）。
 - `evidence` 表：工具结果原文 + `content_sha256`，支持 `evidence_search` 过滤后再截断 limit。
 
+![可观测性：事件流、Trace 与证据](diagrams/observability.svg)
+
+*图：可观测性：事件按 Run 持久化，Trace 汇总用量与预算，证据保存原文与哈希*
+
 ## 八、Agent Harness 设计
 
 ### 1. 一条用户消息怎么跑起来
@@ -583,6 +583,10 @@ usage 归一化（含 OpenAI `cached_tokens`、`prompt_cache_hit_tokens`、Anthr
 ### 3. 模型调用单独封装
 
 `agent/ModelClient` 只负责协议适配与流式解析；`agent/ModelInvoker` 接口让 RSI 试跑 `Session` 可以替换模型边界而不改主循环；`ToolExecutor.Services` 与 `SkillHost` 接口把 Application 的能力显式注入给工具执行器与自进化模块，便于测试替身与后续拆分——全部依赖通过构造器显式传入，没有静态全局状态。
+
+![模型客户端：三种协议、角色模型与流式用量](diagrams/model-client.svg)
+
+*图：模型客户端：三种协议、角色模型配置与流式解析及用量记录*
 
 ### 4. 工具不是模型「说调用就调用」
 
@@ -618,9 +622,9 @@ benchmark 容器锁定工具集 → plan 模式白名单 → tool_catalog 激活
 
 只有 macOS Keychain / Windows DPAPI 提供签名密钥；没有系统密钥链（例如 Linux 容器）时只允许 `once`。
 
-![审批流](diagrams/approval-flow.svg)
+![审批流：触发、判定与生命周期](diagrams/approval-flow.svg)
 
-*图：审批门：作用域优先级、HMAC 参数绑定与单次使用*
+*图：审批与权限：哪些工具触发审批 → `permissionRules` 判定与异步等待（HMAC 绑定完整参数、作用域优先级）→ 审批生命周期（挂起、广播、写规则、唤醒）*
 
 ### 7. 工作区和子进程
 
@@ -655,7 +659,7 @@ benchmark 容器锁定工具集 → plan 模式白名单 → tool_catalog 激活
 
 ![Post-Run](diagrams/post-run.svg)
 
-*图：Run 结束后的后处理：记忆反思、容量维护、Skill 学习*
+*图：post_run 后处理：触发时机、记忆反思与记忆维护、Skill 学习候选提炼、RSI after_run；辅助模型用量单独记录*
 
 ## 九、上下文治理与分层记忆
 
@@ -687,6 +691,12 @@ per_tool_chars    = min(16000, max(4000 / 1000, ...))   # prepare / prepareStep 
 
 ### 4. 历史太长压缩
 
+先看压缩管线的整体流程：预算阈值是怎么算出来的、四道闸门按什么顺序执行、哪些东西绝对不能被破坏。
+
+![压缩管线](diagrams/compression-pipeline.svg)
+
+*图：上下文压缩管线：预算推导链、四道闸门、阈值与不变量（`ContextManager` 逐条实现）*
+
 四道闸门（按顺序）：
 
 1. **工具结果截断**：单个 tool 结果超过 `per_tool_chars` 只留首尾，中间插入 `[tool output compacted: N characters]`。
@@ -696,7 +706,7 @@ per_tool_chars    = min(16000, max(4000 / 1000, ...))   # prepare / prepareStep 
 
 ![上下文治理](diagrams/context-governance.svg)
 
-*图：上下文治理：预算推导、四道闸门与分层记忆注入*
+*图：上下文治理：系统提示层拼接、历史消息分层压缩、输入预算计算、输出与观测*
 
 #### 阈值速查表
 
@@ -898,7 +908,7 @@ Map rec = rpc("run.recover", m("run_id", rid));  // 新 Run，recovered_from_run
 
 ![安全纵深](diagrams/security-layers.svg)
 
-*图：安全纵深：审批、沙箱、密钥、内容四层*
+*图：安全纵深：审批门、沙箱、密钥与内容治理四层及 Seatbelt 要点*
 
 ### 13.3 Prompt Injection 的处理原则
 
@@ -936,7 +946,7 @@ RSI（`SkillRSI`）：`snapshot` 冻结当前版本 → `observations` 统计读
 
 ![RSI 引擎](diagrams/rsi-engines.svg)
 
-*图：RSI 三档试跑引擎：fixture / runtime / docker*
+*图：RSI 评估引擎：三档执行引擎、数据集重建与评测流水线*
 
 **新手理解 RSI**：就像给 Skill 做「临床试验」——先找一批真实任务（数据集），让旧版和新版各跑一遍（A/B），用统计检验看新版是不是真的更好（而不是运气），再换一批没见过的任务验证（留出集），最后人工复核才允许发布。任何一步不过就回滚。
 
@@ -959,9 +969,7 @@ RSI（`SkillRSI`）：`snapshot` 冻结当前版本 → `observations` 统计读
 - **证据**：工具结果写入 `evidence` 表（含 `content_sha256`，上限 10000 条滚动）；`evidence_search` 可检索；用于核对最终结论的依据。
 - **交付物**：`publish_file / artifact_publish` 写入 `data/artifacts/<id>/<filename>`，`/artifacts/{id}/content` 校验本地来源与 hex id 后下载；URL 交付物仅存链接。
 
-![可观测性：事件流、Trace 与证据](diagrams/observability.svg)
-
-*图：可观测性：事件按 Run 持久化，Trace 汇总用量与预算，证据保存原文与哈希*
+下面三张图分别讲：怎么部署与跑评测、桌面端长什么样、前后端怎么通信。
 
 ![部署与评测：本地开发、Compose 与一次性容器](diagrams/deployment.svg)
 
@@ -974,10 +982,6 @@ RSI（`SkillRSI`）：`snapshot` 冻结当前版本 → `observations` 统计读
 ![前后端通信：WebSocket 上的 JSON-RPC 2.0](diagrams/rpc-protocol.svg)
 
 *图：前后端通信：一次 rpc.call 的生命周期、两类消息、断线与重连*
-
-![模型客户端：三种协议、角色模型与流式用量](diagrams/model-client.svg)
-
-*图：模型客户端：三种协议、角色模型配置与流式解析及用量记录*
 
 ## 十六、代码阅读顺序
 
@@ -1025,7 +1029,7 @@ RSI（`SkillRSI`）：`snapshot` 冻结当前版本 → `observations` 统计读
 
 ![测试地图：66 个 JUnit 用例都在测什么](diagrams/beginner-tests.svg)
 
-*图：测试地图：核心不变量 27 个 + RPC 与端到端 21 个 + Skill/RSI 12 个 + Web/数据库/骨架 6 个*
+*图：测试地图：核心不变量 27 个 + RPC 与端到端 21 个 + Skill/RSI 12 个 + Web/数据库/骨架 6 个（共 66 个 JUnit 用例）*
 
 ## 十七、项目面经
 
@@ -1086,7 +1090,7 @@ A：66 个 JUnit 用例逐条覆盖：预算三级（`CoreRuntimeTest.runBudgetW
 |---|---|---|
 | `architecture-overview.svg` | 整体分层架构 | 一.1 |
 | `run-loop.svg` | Run 主循环 | 4.1、七.2 |
-| `compression-pipeline.svg` | 压缩四道闸门与阈值 | 六、九.4 |
+| `compression-pipeline.svg` | 压缩四道闸门与阈值 | 九.4 |
 | `context-governance.svg` | 上下文治理与分层记忆 | 九.4 |
 | `approval-flow.svg` | 审批门 | 八.6 |
 | `post-run.svg` | 运行后处理 | 八.12 |
@@ -1099,11 +1103,11 @@ A：66 个 JUnit 用例逐条覆盖：预算三级（`CoreRuntimeTest.runBudgetW
 | `automation-flow.svg` | 调度循环与重启恢复 | 十五.1 |
 | `mcp-flow.svg` | MCP 进程、命名权限、故障边界 | 十四.1 |
 | `computer-flow.svg` | 观察-行动循环与停滞守卫 | 4.4 |
-| `observability.svg` | 事件流、Trace 与证据 | 十五.2 |
+| `observability.svg` | 事件流、Trace 与证据 | 7.7 |
 | `task-state.svg` | Task Spec 版本与绑定 | 十.3 |
 | `desktop-ui.svg` | 桌面端八视图与事件刷新 | 十五.2 |
 | `rpc-protocol.svg` | WebSocket + JSON-RPC 生命周期 | 十五.2 |
-| `model-client.svg` | 三种协议、角色模型、流式用量 | 十五.2 |
+| `model-client.svg` | 三种协议、角色模型、流式用量 | 八.3 |
 | `tool-catalog.svg` | tool_catalog 激活流程 | 八.4 |
 | `tool-governance.svg` | 三层工具、检查顺序、双层边界 | 十三.1 |
 | `skill-rsi.svg` | Skill 自进化 RSI 闭环 | 十四.3 |
