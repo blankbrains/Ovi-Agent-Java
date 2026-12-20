@@ -106,7 +106,7 @@
 <rect x="28" y="470" width="760" height="498" rx="24" fill="url(#g64)" stroke="#B4E5D0" stroke-width="1.6" filter="url(#shadowBox)"/>
 <rect x="44" y="484" width="26" height="26" rx="9" fill="#0E9F6E"/>
 <text x="57" y="501.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
-<text x="78" y="500" font-size="14.5" font-weight="700" fill="#0E9F6E">阈值与公式 · context.py</text>
+<text x="78" y="500" font-size="14.5" font-weight="700" fill="#0E9F6E">阈值与公式 · ContextManager</text>
 <text x="78" y="516" font-size="11.5" fill="#7C8BA1">全部为源码中的实际常量与表达式</text>
 <rect x="48" y="528" width="720" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="539" width="4.5" height="24" rx="2.25" fill="#0E9F6E"/>

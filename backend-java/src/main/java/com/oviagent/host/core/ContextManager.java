@@ -14,7 +14,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** 与 Python {@code ovi_agent.context} 对齐：token 估算、prepare/prepare_step 预算与四道压缩闸门。 */
+/** token 估算、prepare/prepare_step 预算与四道压缩闸门。 */
 public class ContextManager {
 
     public interface Summarizer {

@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** 与 Python {@code ovi_agent.checkpoint} 对齐：保存模型请求边界状态供恢复。 */
+/** 保存模型请求边界状态供恢复。 */
 public class CheckpointStore {
 
     private final Database db;

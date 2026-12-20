@@ -1,5 +1,5 @@
 # Ovi-Agent Host (Java) — 主应用镜像
-# 阶段 1：构建桌面端（与 Python 版共用同一套 Electron/React 前端，后端协议 1:1 兼容）
+# 阶段 1：构建桌面端（Electron + React + Vite 静态资源）
 FROM node:20-bookworm-slim AS frontend
 WORKDIR /build/desktop
 COPY desktop/package.json desktop/package-lock.json ./
@@ -15,7 +15,7 @@ RUN mvn -B -q dependency:go-offline
 COPY backend-java/src ./src
 RUN mvn -B -q -DskipTests package
 
-# 阶段 3：运行时精简镜像（含 node，供 MCP stdio 子进程使用；与 Python 版镜像能力对齐）
+# 阶段 3：运行时精简镜像（含 node，供 MCP stdio 子进程使用）
 FROM eclipse-temurin:17-jre-jammy
 ENV OVI_AGENT_HOST=0.0.0.0 \
     OVI_AGENT_PORT=8765 \

@@ -17,7 +17,7 @@ public class OviAgentApplication {
         SpringApplication.run(OviAgentApplication.class, preprocessArgs(args));
     }
 
-    /** 兼容 Python 版 {@code --host} / {@code --port} 命令行参数，映射为 Spring 的 server 配置。 */
+    /** 兼容 {@code --host} / {@code --port} 命令行参数，映射为 Spring 的 server 配置。 */
     static String[] preprocessArgs(String[] args) {
         List<String> out = new ArrayList<>();
         for (int i = 0; i < args.length; i++) {

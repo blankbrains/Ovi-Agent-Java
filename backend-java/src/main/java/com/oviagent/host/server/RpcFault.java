@@ -1,6 +1,6 @@
 package com.oviagent.host.server;
 
-/** JSON-RPC 业务错误（对应 Python {@code ovi_agent.application.RpcFault}）。 */
+/** JSON-RPC 业务错误。 */
 public class RpcFault extends RuntimeException {
 
     private final int code;

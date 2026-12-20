@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** 与 Python {@code ovi_agent.computer_guard} 对齐：连续失败或画面不变时停止桌面自动化。 */
+/** 连续失败或画面不变时停止桌面自动化。 */
 public class ComputerGuard {
 
     private static class RunState {

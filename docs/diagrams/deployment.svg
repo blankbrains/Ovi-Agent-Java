@@ -32,11 +32,11 @@
 <rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
 <text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
 <text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">四种运行形态</text>
-<text x="78" y="102" font-size="11.5" fill="#7C8BA1">同一套 Python 包，按入口区分</text>
+<text x="78" y="102" font-size="11.5" fill="#7C8BA1">同一套 Spring Boot jar，按入口区分</text>
 <rect x="48.0" y="114" width="339.0" height="110" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57.0" y="125" width="4.5" height="88" rx="2.25" fill="#2563EB"/>
 <text x="71.0" y="137.0" font-size="13.5" font-weight="700" fill="#1F2937">本地开发</text>
-<text x="71.0" y="154.5" font-size="10.8" fill="#64748B">backend: python -m ovi_agent.server</text>
+<text x="71.0" y="154.5" font-size="10.8" fill="#64748B">mvn -pl backend-java spring-boot:run</text>
 <text x="71.0" y="169.3" font-size="10.8" fill="#64748B">127.0.0.1:8765</text>
 <text x="71.0" y="184.1" font-size="10.8" fill="#64748B">desktop: vite + electron:dev</text>
 <rect x="403.0" y="114" width="339.0" height="110" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
@@ -88,11 +88,11 @@
 <rect x="776" y="324" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="335" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
 <text x="799" y="348.8" font-size="13.2" font-weight="700" fill="#1F2937">数据目录</text>
-<text x="1439" y="348.8" font-size="10.6" fill="#64748B" text-anchor="end">backend/.ovi-agent：DB、settings、secrets、memory、skills</text>
+<text x="1439" y="348.8" font-size="10.6" fill="#64748B" text-anchor="end">backend-java/.ovi-agent-java：DB、settings、secrets、memory、skills</text>
 <rect x="776" y="372" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="383" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
 <text x="799" y="396.8" font-size="13.2" font-weight="700" fill="#1F2937">工作区</text>
-<text x="1439" y="396.8" font-size="10.6" fill="#64748B" text-anchor="end">backend/workspace：Agent 可读写范围</text>
+<text x="1439" y="396.8" font-size="10.6" fill="#64748B" text-anchor="end">backend-java/workspace：Agent 可读写范围</text>
 <rect x="776" y="420" width="676" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="431" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
 <text x="799" y="444.8" font-size="13.2" font-weight="700" fill="#1F2937">产物</text>
@@ -101,5 +101,5 @@
 <rect x="785" y="479" width="4.5" height="18" rx="2.25" fill="#0E9F6E"/>
 <text x="799" y="492.8" font-size="13.2" font-weight="700" fill="#1F2937">环境变量</text>
 <text x="1439" y="492.8" font-size="10.6" fill="#64748B" text-anchor="end">OVI_AGENT_DATA_DIR / OVI_AGENT_WORKSPACE_DIR 可重定向</text>
-<text x="760" y="556" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">启动脚本 scripts/start.ps1 用 py -3.12 创建虚拟环境；容器入口为 ovi-agent / ovi-agent-host</text>
+<text x="760" y="556" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">启动脚本 scripts/start.sh 构建并运行后端；容器入口 java -jar /app/ovi-agent-host.jar</text>
 </svg>

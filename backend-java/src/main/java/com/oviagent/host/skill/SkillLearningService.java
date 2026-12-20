@@ -19,7 +19,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** 与 Python {@code ovi_agent.skill_learning} 对齐：从重复成功的工具轨迹提炼 Skill 候选。 */
+/** 从重复成功的工具轨迹提炼 Skill 候选。 */
 public class SkillLearningService {
 
     public interface DistillationModel {

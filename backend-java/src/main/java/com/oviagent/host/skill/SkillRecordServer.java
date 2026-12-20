@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 与 Python {@code ovi_agent.skill_record_server} 对齐：固定只读 stdio MCP 回放服务。
+ * 固定只读 stdio MCP 回放服务。
  * 无插件导入、无外部 I/O、无命令执行。
  */
 public final class SkillRecordServer {

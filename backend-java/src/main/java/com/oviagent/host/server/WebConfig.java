@@ -9,7 +9,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** 当配置了 web_dir（Docker 内置前端）时，把静态资源挂到 {@code /}（对应 Python 的 StaticFiles）。 */
+/** 当配置了 web_dir（Docker 内置前端）时，把静态资源挂到 {@code /}。 */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
@@ -39,7 +39,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         if (webEnabled()) {
-            // 与 FastAPI StaticFiles(html=True) 对齐：/ 返回内置前端 index.html。
+            // 根路径返回内置前端的 index.html。
             registry.addRedirectViewController("/", "/index.html");
         }
     }

@@ -80,7 +80,7 @@
 <rect x="48" y="420" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="431" width="4.5" height="18" rx="2.25" fill="#6D4AE0"/>
 <text x="71" y="444.8" font-size="13.2" font-weight="700" fill="#1F2937">cron</text>
-<text x="695" y="444.8" font-size="10.6" fill="#64748B" text-anchor="end">croniter 解析 + IANA 时区</text>
+<text x="695" y="444.8" font-size="10.6" fill="#64748B" text-anchor="end">cron-utils 解析 + IANA 时区</text>
 <rect x="48" y="468" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="479" width="4.5" height="18" rx="2.25" fill="#6D4AE0"/>
 <text x="71" y="492.8" font-size="13.2" font-weight="700" fill="#1F2937">幂等键</text>

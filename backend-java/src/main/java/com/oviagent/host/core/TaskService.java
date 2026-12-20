@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 与 Python {@code ovi_agent.tasks} 对齐：持久化任务目标、步骤与规格版本。 */
+/** 持久化任务目标、步骤与规格版本。 */
 public class TaskService {
 
     public static final Set<String> TASK_STATUSES = Set.of("pending", "active", "blocked", "completed", "cancelled");

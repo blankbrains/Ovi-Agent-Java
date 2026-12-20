@@ -54,16 +54,16 @@
 <rect x="28" y="226" width="1444" height="140" rx="24" fill="url(#g2)" stroke="#B4E5D0" stroke-width="1.6" filter="url(#shadowBox)"/>
 <rect x="44" y="240" width="26" height="26" rx="9" fill="#0E9F6E"/>
 <text x="57" y="257.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">02</text>
-<text x="78" y="256" font-size="14.5" font-weight="700" fill="#0E9F6E">Python Host · FastAPI · 127.0.0.1:8765</text>
+<text x="78" y="256" font-size="14.5" font-weight="700" fill="#0E9F6E">Java Host · Spring Boot · 127.0.0.1:8765</text>
 <text x="78" y="272" font-size="11.5" fill="#7C8BA1">JSON-RPC 2.0 Hub：请求 / 响应 + 服务端事件广播</text>
 <rect x="48.0" y="284" width="347.5" height="66" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57.0" y="295" width="4.5" height="44" rx="2.25" fill="#0E9F6E"/>
-<text x="71.0" y="307.0" font-size="14.5" font-weight="700" fill="#1F2937">server.py</text>
+<text x="71.0" y="307.0" font-size="14.5" font-weight="700" fill="#1F2937">server · Hub</text>
 <text x="71.0" y="325.5" font-size="11.5" fill="#64748B">HTTP 端点 · WS /rpc · 生命周期</text>
 <rect x="413.5" y="284" width="347.5" height="66" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="422.5" y="295" width="4.5" height="44" rx="2.25" fill="#0E9F6E"/>
-<text x="436.5" y="307.0" font-size="14.5" font-weight="700" fill="#1F2937">application.py</text>
-<text x="436.5" y="325.5" font-size="11.5" fill="#64748B">70+ RPC · _execute_run · 审批编排</text>
+<text x="436.5" y="307.0" font-size="14.5" font-weight="700" fill="#1F2937">Application</text>
+<text x="436.5" y="325.5" font-size="11.5" fill="#64748B">70 RPC · executeRun · 审批编排</text>
 <rect x="779.0" y="284" width="347.5" height="66" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="788.0" y="295" width="4.5" height="44" rx="2.25" fill="#0E9F6E"/>
 <text x="802.0" y="307.0" font-size="14.5" font-weight="700" fill="#1F2937">事件与广播</text>
@@ -87,7 +87,7 @@
 <text x="806" y="440" font-size="11.5" fill="#7C8BA1">审批 / 沙箱 / 检查点 / 证据 / MCP / 电脑</text>
 <rect x="48" y="452" width="660" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="463" width="4.5" height="24" rx="2.25" fill="#6D4AE0"/>
-<text x="71" y="479.9" font-size="13.5" font-weight="700" fill="#1F2937">agent.py · ModelClient</text>
+<text x="71" y="479.9" font-size="13.5" font-weight="700" fill="#1F2937">agent · ModelClient</text>
 <text x="695" y="479.9" font-size="10.8" fill="#64748B" text-anchor="end">OpenAI Chat / Responses · Anthropic Messages · 流式</text>
 <rect x="48" y="506" width="660" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="517" width="4.5" height="24" rx="2.25" fill="#6D4AE0"/>
@@ -95,35 +95,35 @@
 <text x="695" y="533.9" font-size="10.8" fill="#64748B" text-anchor="end">可见性 · plan 白名单 · 审批 · 沙箱路径</text>
 <rect x="48" y="560" width="660" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="571" width="4.5" height="24" rx="2.25" fill="#6D4AE0"/>
-<text x="71" y="587.9" font-size="13.5" font-weight="700" fill="#1F2937">context.py · ContextManager</text>
+<text x="71" y="587.9" font-size="13.5" font-weight="700" fill="#1F2937">core · ContextManager</text>
 <text x="695" y="587.9" font-size="10.8" fill="#64748B" text-anchor="end">token 估算 · 工具结果压缩 · 滚动摘要</text>
 <rect x="48" y="614" width="660" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="625" width="4.5" height="24" rx="2.25" fill="#6D4AE0"/>
-<text x="71" y="641.9" font-size="13.5" font-weight="700" fill="#1F2937">runtime_policy.py</text>
+<text x="71" y="641.9" font-size="13.5" font-weight="700" fill="#1F2937">core · RuntimePolicy</text>
 <text x="695" y="641.9" font-size="10.8" fill="#64748B" text-anchor="end">三级预算 80k/100k/120k · 重复调用守卫</text>
 <rect x="48" y="668" width="660" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="679" width="4.5" height="24" rx="2.25" fill="#6D4AE0"/>
-<text x="71" y="695.9" font-size="13.5" font-weight="700" fill="#1F2937">computer_guard.py</text>
+<text x="71" y="695.9" font-size="13.5" font-weight="700" fill="#1F2937">core · ComputerGuard</text>
 <text x="695" y="695.9" font-size="10.8" fill="#64748B" text-anchor="end">连续 3 次失败 / 画面不变 → 停滞守卫</text>
 <rect x="776" y="452" width="676" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="463" width="4.5" height="24" rx="2.25" fill="#C97A0A"/>
-<text x="799" y="479.9" font-size="13.5" font-weight="700" fill="#1F2937">permissions.py</text>
+<text x="799" y="479.9" font-size="13.5" font-weight="700" fill="#1F2937">core · PermissionRules</text>
 <text x="1439" y="479.9" font-size="10.8" fill="#64748B" text-anchor="end">run &gt; conversation &gt; global · HMAC 参数绑定</text>
 <rect x="776" y="506" width="676" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="517" width="4.5" height="24" rx="2.25" fill="#C97A0A"/>
-<text x="799" y="533.9" font-size="13.5" font-weight="700" fill="#1F2937">sandbox.py · SandboxSupervisor</text>
+<text x="799" y="533.9" font-size="13.5" font-weight="700" fill="#1F2937">core · Sandbox</text>
 <text x="1439" y="533.9" font-size="10.8" fill="#64748B" text-anchor="end">Seatbelt · 环境白名单 · 拒绝降级</text>
 <rect x="776" y="560" width="676" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="571" width="4.5" height="24" rx="2.25" fill="#C97A0A"/>
-<text x="799" y="587.9" font-size="13.5" font-weight="700" fill="#1F2937">checkpoint.py</text>
+<text x="799" y="587.9" font-size="13.5" font-weight="700" fill="#1F2937">core · CheckpointStore</text>
 <text x="1439" y="587.9" font-size="10.8" fill="#64748B" text-anchor="end">模型输入边界 · 步骤边界 · 恢复克隆</text>
 <rect x="776" y="614" width="676" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="625" width="4.5" height="24" rx="2.25" fill="#C97A0A"/>
-<text x="799" y="641.9" font-size="13.5" font-weight="700" fill="#1F2937">evidence.py</text>
+<text x="799" y="641.9" font-size="13.5" font-weight="700" fill="#1F2937">core · EvidenceStore</text>
 <text x="1439" y="641.9" font-size="10.8" fill="#64748B" text-anchor="end">工具结果原文 · content_sha256</text>
 <rect x="776" y="668" width="676" height="46" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="679" width="4.5" height="24" rx="2.25" fill="#C97A0A"/>
-<text x="799" y="695.9" font-size="13.5" font-weight="700" fill="#1F2937">mcp.py · McpManager</text>
+<text x="799" y="695.9" font-size="13.5" font-weight="700" fill="#1F2937">agent · McpManager</text>
 <text x="1439" y="695.9" font-size="10.8" fill="#64748B" text-anchor="end">stdio 子进程 · 单 in-flight · 失败不重发</text>
 <line x1="378" y1="730" x2="378" y2="754" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
 <line x1="1114" y1="730" x2="1114" y2="754" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
@@ -171,6 +171,6 @@
 <rect x="785" y="965" width="4.5" height="18" rx="2.25" fill="#D64550"/>
 <text x="799" y="978.7" font-size="13" font-weight="700" fill="#1F2937">macOS Computer Helper</text>
 <text x="1439" y="978.7" font-size="10.5" fill="#64748B" text-anchor="end">Swift stdio JSON · 文件锁租约</text>
-<text x="760" y="1044" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">数据目录默认 backend/.ovi-agent ｜ 工作区默认 backend/workspace ｜ 前端通过 WebSocket /rpc 与 Host 通信</text>
+<text x="760" y="1044" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">数据目录默认 backend-java/.ovi-agent-java ｜ 工作区默认 backend-java/workspace ｜ 前端通过 WebSocket /rpc 与 Host 通信</text>
 <text x="760" y="1070" font-size="12" fill="#94A3B8" text-anchor="middle" font-weight="400">长任务主线：Run 可中断可恢复 · 预算三级防失控 · 知识先候选后审核 · Skill 经验经 RSI 评估才发布</text>
 </svg>

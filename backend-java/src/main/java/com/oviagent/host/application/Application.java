@@ -76,7 +76,7 @@ import java.util.regex.Pattern;
 
 /**
  * 统一编排 RPC、Agent Run、审批与持久化服务的 Host 入口
- * （对应 Python {@code ovi_agent.application.Application}）。
+ * 负责 70 个 RPC 方法的分发、Run 执行循环、审批与自动化调度。
  */
 @Component
 public class Application implements SkillHost, ToolExecutor.Services {
@@ -85,7 +85,7 @@ public class Application implements SkillHost, ToolExecutor.Services {
 
     public static final String VERSION = "0.1.0";
 
-    /** 对外契约：70 个 RPC 方法名（与 Python 版 methods() 完全一致，含 extension.import.*）。 */
+    /** 对外契约：70 个 RPC 方法名（含 extension.import.preview 与 extension.import.apply）。 */
     public static final List<String> RPC_METHODS = List.of(
             "system.info", "system.restart",
             "model_settings.get", "model_settings.update", "model_settings.test",
@@ -1109,6 +1109,7 @@ public class Application implements SkillHost, ToolExecutor.Services {
                 RuntimePolicy.BudgetDecision budgetDecision = runBudget.evaluate(total, modelCalls);
                 if (budgetDecision.exceeded()) {
                     Map<String, Object> data = eventPayload(null, null, null, null);
+                    data.put("step", steps);
                     data.putAll(runBudget.eventFields(budgetDecision));
                     emitEvent(run, "run_budget_exceeded", data);
                     throw new RuntimePolicy.RuntimePolicyError("Run budget exceeded by " + budgetDecision.reason, "run_budget");
@@ -1116,12 +1117,14 @@ public class Application implements SkillHost, ToolExecutor.Services {
                 if (budgetDecision.shouldWarn() && !budgetWarningEmitted) {
                     budgetWarningEmitted = true;
                     Map<String, Object> data = eventPayload(null, null, null, null);
+                    data.put("step", steps);
                     data.putAll(runBudget.eventFields(budgetDecision));
                     emitEvent(run, "run_budget_warning", data);
                 }
                 boolean forceFinal = budgetDecision.shouldFinalize();
                 if (forceFinal) {
                     Map<String, Object> data = eventPayload(null, null, null, null);
+                    data.put("step", steps);
                     data.putAll(runBudget.eventFields(budgetDecision));
                     emitEvent(run, "run_budget_finalizing", data);
                 }
@@ -1184,6 +1187,7 @@ public class Application implements SkillHost, ToolExecutor.Services {
                 contextInfo.put("summary_updated", initialContext.summaryUpdated);
                 contextInfo.put("dropped_messages", initialContext.droppedMessages);
                 Map<String, Object> preparedData = eventPayload(null, null, null, null);
+                preparedData.put("step", steps);
                 preparedData.put("provider", provider);
                 preparedData.put("model", modelName);
                 preparedData.put("context", contextInfo);
@@ -1225,6 +1229,7 @@ public class Application implements SkillHost, ToolExecutor.Services {
                 RuntimePolicy.BudgetDecision afterCallBudget = runBudget.evaluate(total, modelCalls);
                 if (afterCallBudget.exceeded()) {
                     Map<String, Object> data = eventPayload(null, null, null, reply.usage);
+                    data.put("step", steps);
                     data.putAll(runBudget.eventFields(afterCallBudget));
                     emitEvent(run, "run_budget_exceeded", data);
                     throw new RuntimePolicy.RuntimePolicyError("Run budget exceeded by " + afterCallBudget.reason, "run_budget");
@@ -1236,6 +1241,7 @@ public class Application implements SkillHost, ToolExecutor.Services {
                 assistant.put("tool_calls", reply.toolCalls);
                 addMessage(conversationId, assistant);
                 Map<String, Object> assistantData = eventPayload(assistant, null, null, reply.usage);
+                assistantData.put("step", steps);
                 assistantData.put("provider", provider);
                 assistantData.put("model", modelName);
                 emitEvent(run, "assistant_message", assistantData);
@@ -3695,7 +3701,7 @@ public class Application implements SkillHost, ToolExecutor.Services {
         return computer;
     }
 
-    /** 对应 Python skill_runtime.run_local：在真实 Application 上以 trial 执行器跑一次 Run。 */
+    /** 在真实 Application 上以 trial 执行器跑一次 Run，供 RSI runtime 引擎使用。 */
     @Override
     public Map<String, Object> runTrialRun(Map<String, Object> payload, SkillTrialRunner session, SkillRuntime.RestrictedExecutor executor) {
         Map<String, Object> conversation = conversationCreate(mapOf("title", "Trial"));

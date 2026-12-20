@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Pattern;
 
-/** 与 Python {@code ovi_agent.skill_rsi} 对齐：人类门控的递归 Skill 改进。 */
+/** 人类门控的递归 Skill 改进。 */
 public class SkillRSI {
 
     public static final List<String> CHECKS = List.of("source", "relevance", "applicability", "sensitive_information", "prompt_injection");

@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** 与 Python {@code ovi_agent.wiki} 对齐：项目 Wiki、来源校验、不可变版本与审核。 */
+/** 项目 Wiki、来源校验、不可变版本与审核。 */
 public class WikiService {
 
     private static final Pattern TERM = Pattern.compile("[\\w\\u4e00-\\u9fff]+");

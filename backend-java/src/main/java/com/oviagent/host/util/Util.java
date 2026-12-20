@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
-/** 与 Python {@code ovi_agent.util} 对齐的时间戳与 ID 工具。 */
+/** 时间戳与 ID 工具。 */
 public final class Util {
 
     private static final SecureRandom RANDOM = new SecureRandom();

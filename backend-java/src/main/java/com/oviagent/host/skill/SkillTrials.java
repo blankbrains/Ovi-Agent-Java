@@ -18,7 +18,7 @@ import java.util.TreeSet;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 
-/** 与 Python {@code ovi_agent.skill_trials} 对齐：受控 Skill 试跑、World、配对比较与汇总。 */
+/** 受控 Skill 试跑、World、配对比较与汇总。 */
 public final class SkillTrials {
 
     private static final Pattern CASE_ID = Pattern.compile("^[a-zA-Z0-9_-]{1,64}$");
@@ -29,8 +29,8 @@ public final class SkillTrials {
 
     private SkillTrials() {}
 
-    /** 与 Python {@code json.dumps(value, sort_keys=True, ensure_ascii=False)} 一致的默认分隔符。 */
-    public static String pythonDefaultJson(Object value) {
+    /** 规范化 JSON：键排序、固定 `", "` / `": "` 分隔（用于 HMAC 与 RSI 指纹）。 */
+    public static String canonicalJson(Object value) {
         StringBuilder sb = new StringBuilder();
         writePyJson(sb, value, true);
         return sb.toString();
@@ -77,7 +77,7 @@ public final class SkillTrials {
     }
 
     public static String fingerprint(Object value) {
-        return com.oviagent.host.core.RuntimePolicy.sha256Hex(pythonDefaultJson(value).getBytes(StandardCharsets.UTF_8));
+        return com.oviagent.host.core.RuntimePolicy.sha256Hex(canonicalJson(value).getBytes(StandardCharsets.UTF_8));
     }
 
     public static String document(Map<String, Object> skill) {

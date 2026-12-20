@@ -15,7 +15,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** 与 Python {@code ovi_agent.evidence} 对齐：保存工具结果证据并用哈希核对原始输出。 */
+/** 保存工具结果证据并用哈希核对原始输出。 */
 public class EvidenceStore {
 
     private final Database db;

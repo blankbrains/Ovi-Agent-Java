@@ -23,8 +23,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * 与 Python {@code ovi_agent.agent.ModelClient} 对齐：OpenAI Chat / Responses / Anthropic Messages
- * 三种协议 + SSE 流式，把不同提供商响应统一为 {@link ModelReply}。
+ * 模型客户端：OpenAI Chat / Responses / Anthropic Messages 三种协议 + SSE 流式，
+ * 把不同提供商响应统一为 {@link ModelReply}。
  */
 public class ModelClient implements ModelInvoker {
 
@@ -221,10 +221,8 @@ public class ModelClient implements ModelInvoker {
                                   DeltaSink onTextDelta, DeltaSink onReasoningDelta) throws IOException, InterruptedException {
         Map<String, Object> requestBody = new LinkedHashMap<>(body);
         requestBody.put("stream", true);
-        // Some OpenAI-compatible gateways (including older DashScope/Qwen deployments) reject
-        // stream_options even though their SSE stream is valid.
-        String provider = str(config.get("provider"), settings.getProvider()).toLowerCase(Locale.ROOT);
-        if (!"qwen".equals(provider) && !baseUrl.toLowerCase(Locale.ROOT).contains("dashscope")) {
+        // 仅 DashScope 网关会拒绝 stream_options；其它 OpenAI 兼容网关保留以获取流式 usage。
+        if (!baseUrl.toLowerCase(Locale.ROOT).contains("dashscope")) {
             Map<String, Object> streamOptions = new LinkedHashMap<>();
             streamOptions.put("include_usage", true);
             requestBody.put("stream_options", streamOptions);

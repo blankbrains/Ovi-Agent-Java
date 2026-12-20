@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** 与 Python {@code ovi_agent.memory} 对齐：长期记忆候选、人工审核、版本修订与归档。 */
+/** 长期记忆候选、人工审核、版本修订与归档。 */
 public class MemoryService {
 
     public interface ReflectionModel {

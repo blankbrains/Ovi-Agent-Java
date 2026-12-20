@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** 与 Python {@code ovi_agent.permissions} 对齐：按完整工具参数匹配持久授权规则。 */
+/** 按完整工具参数匹配持久授权规则。 */
 public class PermissionRules {
 
     public static final int MATCHER_VERSION = 2;

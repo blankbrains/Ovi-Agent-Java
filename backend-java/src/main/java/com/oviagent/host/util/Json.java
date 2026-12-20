@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 统一的 JSON 工具：与 Python {@code util.dumps/loads} 一致，
+ * 统一的 JSON 工具：
  * 输出紧凑格式（无空格分隔符），字段名保持 snake_case。
  */
 public final class Json {
@@ -113,7 +113,7 @@ public final class Json {
         return true;
     }
 
-    /** 深度合并两个 JSON 对象（right 覆盖 left），对应 Python 常见的字典展开更新。 */
+    /** 深度合并两个 JSON 对象（right 覆盖 left）。 */
     @SuppressWarnings("unchecked")
     public static Map<String, Object> merge(Map<String, Object> left, Map<String, Object> right) {
         Map<String, Object> out = new LinkedHashMap<>();

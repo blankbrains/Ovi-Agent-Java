@@ -19,8 +19,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * 与 Python {@code ovi_agent.memory_store} 对齐：Markdown 是持久源，SQLite 是可重建投影。
- * 文件格式与 Python 版保持一致（YAML front matter），可互相读取。
+ * Markdown 是持久源，SQLite 是可重建投影。
+ * 文件格式使用 YAML front matter，便于人工编辑与跨工具读取。
  */
 public class MemoryMarkdownStore {
 

@@ -202,21 +202,21 @@ class CoreRuntimeTest {
     @Test
     void memoryRecallIsBoundedReviewedAndRebuildable() throws Exception {
         MemoryService service = new MemoryService(db);
-        Map<String, Object> relevant = service.create(map("title", "Python formatting", "summary", "Use Ruff for Python formatting", "content", "Run Ruff before delivery"));
+        Map<String, Object> relevant = service.create(map("title", "Code formatting", "summary", "Use Spotless for Java formatting", "content", "Run Spotless before delivery"));
         Map<String, Object> unrelated = service.create(map("title", "Holiday", "summary", "Visit the seaside", "content", "Travel planning"));
-        assertEquals("", service.recall("Python formatting Ruff"));
+        assertEquals("", service.recall("Code formatting Spotless"));
         service.approve(String.valueOf(relevant.get("id")), "user", allChecks());
         service.approve(String.valueOf(unrelated.get("id")), "user", allChecks());
-        String recalled = service.recall("Python formatting Ruff");
+        String recalled = service.recall("Code formatting Spotless");
         assertTrue(recalled.contains(String.valueOf(relevant.get("id"))));
         assertFalse(recalled.contains(String.valueOf(unrelated.get("id"))));
         assertFalse(recalled.contains("Run Ruff before delivery"));
         assertEquals(0, ((Number) service.get(String.valueOf(relevant.get("id")), false).get("access_count")).intValue());
         db.execute("DELETE FROM memories_fts");
         service.initialize();
-        assertTrue(service.recall("Python formatting Ruff").contains(String.valueOf(relevant.get("id"))));
+        assertTrue(service.recall("Code formatting Spotless").contains(String.valueOf(relevant.get("id"))));
         service.quarantine(String.valueOf(relevant.get("id")), "obsolete");
-        assertEquals("", service.recall("Python formatting Ruff"));
+        assertEquals("", service.recall("Code formatting Spotless"));
     }
 
     @Test
@@ -314,16 +314,16 @@ class CoreRuntimeTest {
         Files.createDirectories(workspace);
         Files.writeString(workspace.resolve("README.md"), "Build guidance");
         WikiService wiki = new WikiService(db, workspace);
-        Map<String, Object> first = wiki.propose(map("title", "Build command", "summary", "Use pytest", "content", "Run python -m pytest in backend",
+        Map<String, Object> first = wiki.propose(map("title", "Build command", "summary", "Use JUnit", "content", "Run mvn -B test in backend-java",
                 "source_type", "file", "source_ref", "README.md", "applicability", "backend tests"));
         assertEquals("", wiki.index());
-        assertTrue(wiki.search("pytest", 20).isEmpty());
+        assertTrue(wiki.search("junit", 20).isEmpty());
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> wiki.approve(String.valueOf(first.get("id")), "user", Map.of("source", true)));
         assertTrue(ex.getMessage().contains("five review checks"));
         wiki.approve(String.valueOf(first.get("id")), "user", allChecks());
-        assertEquals(1, wiki.search("pytest", 20).size());
-        Map<String, Object> revision = wiki.propose(map("title", "Build command", "summary", "Use pytest -q", "content", "Run python -m pytest -q in backend",
+        assertEquals(1, wiki.search("junit", 20).size());
+        Map<String, Object> revision = wiki.propose(map("title", "Build command", "summary", "Use JUnit -q", "content", "Run mvn -B test -q in backend-java",
                 "source_type", "file", "source_ref", "README.md", "applicability", "backend tests", "supersedes_id", first.get("id")));
         assertEquals(2, revision.get("version"));
         wiki.approve(String.valueOf(revision.get("id")), "user", allChecks());
@@ -331,7 +331,7 @@ class CoreRuntimeTest {
         assertEquals(2, wiki.history(String.valueOf(revision.get("id"))).size());
         wiki.quarantine(String.valueOf(revision.get("id")), "Obsolete");
         assertEquals("", wiki.index());
-        assertTrue(wiki.search("pytest", 20).isEmpty());
+        assertTrue(wiki.search("junit", 20).isEmpty());
     }
 
     @Test

@@ -22,9 +22,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 集中封装 SQLite 初始化与短事务访问（对应 Python {@code ovi_agent.database.Database}）。
+ * 集中封装 SQLite 初始化与短事务访问。
  *
- * <p>与 Python 版共用同一套 schema（v6，21 张表）；每次操作打开独立连接，
+ * <p>schema v6（21 张表）；每次操作打开独立连接，
  * 开启 {@code PRAGMA foreign_keys=ON} 与 {@code busy_timeout}，避免业务层持有长连接。</p>
  */
 public class Database {
@@ -33,7 +33,7 @@ public class Database {
 
     public static final int SCHEMA_VERSION = 6;
 
-    /** 与 Python 版 database.py 的 SCHEMA 完全一致（含 FTS5 trigram 虚表与触发器）。 */
+    /** schema v6 的建表语句（含 FTS5 trigram 虚表与触发器）。 */
     public static final String SCHEMA = """
             PRAGMA journal_mode=WAL;
             PRAGMA foreign_keys=ON;

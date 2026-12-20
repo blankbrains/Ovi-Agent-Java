@@ -13,11 +13,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 与 Python {@code ovi_agent.secrets.SecretStore} 对齐：macOS Keychain / Windows DPAPI 保存凭据。
+ * 凭据存储：macOS Keychain / Windows DPAPI 保存凭据，凭据不落库。
  *
  * <p>Linux（含 Docker 容器）没有 OS 凭据保护，{@link #get} 仍支持环境变量；
  * {@link #set} 明确报错，{@link #permissionSigningKey} 返回 {@code null} 以禁用持久授权规则，
- * 与 Python 版语义一致。</p>
+ * 无系统密钥链时只允许单次审批。</p>
  */
 public class SecretStore {
 

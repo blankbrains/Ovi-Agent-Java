@@ -255,11 +255,11 @@ def build_overview() -> str:
     b.append(arrow_down(750, y1 + h1, y2))
 
     h2 = block_h(1, 66, 0)
-    b.append(container(28, y2, 1444, h2, "02", "Python Host · FastAPI · 127.0.0.1:8765", "teal",
+    b.append(container(28, y2, 1444, h2, "02", "Java Host · Spring Boot · 127.0.0.1:8765", "teal",
                        subtitle="JSON-RPC 2.0 Hub：请求 / 响应 + 服务端事件广播"))
     host = [
-        ("server.py", "HTTP 端点 · WS /rpc · 生命周期"),
-        ("application.py", "70+ RPC · _execute_run · 审批编排"),
+        ("server · Hub", "HTTP 端点 · WS /rpc · 生命周期"),
+        ("Application", "70 RPC · executeRun · 审批编排"),
         ("事件与广播", "agent.event · approval.* · artifact.created"),
         ("本地边界", "仅 loopback · 可信 Host 校验 · 下载鉴权"),
     ]
@@ -275,20 +275,20 @@ def build_overview() -> str:
     b.append(container(756, y3, 716, h3, "04", "Harness 治理层 · 可插拔策略", "amber",
                        subtitle="审批 / 沙箱 / 检查点 / 证据 / MCP / 电脑"))
     left = [
-        ("agent.py · ModelClient", "OpenAI Chat / Responses · Anthropic Messages · 流式"),
+        ("agent · ModelClient", "OpenAI Chat / Responses · Anthropic Messages · 流式"),
         ("ToolExecutor", "可见性 · plan 白名单 · 审批 · 沙箱路径"),
-        ("context.py · ContextManager", "token 估算 · 工具结果压缩 · 滚动摘要"),
-        ("runtime_policy.py", "三级预算 80k/100k/120k · 重复调用守卫"),
-        ("computer_guard.py", "连续 3 次失败 / 画面不变 → 停滞守卫"),
+        ("core · ContextManager", "token 估算 · 工具结果压缩 · 滚动摘要"),
+        ("core · RuntimePolicy", "三级预算 80k/100k/120k · 重复调用守卫"),
+        ("core · ComputerGuard", "连续 3 次失败 / 画面不变 → 停滞守卫"),
     ]
     for i, (t, s) in enumerate(left):
         b.append(card(48, rows5[i], 660, 46, t, s, "purple", 13.5, 10.8))
     right = [
-        ("permissions.py", "run > conversation > global · HMAC 参数绑定"),
-        ("sandbox.py · SandboxSupervisor", "Seatbelt · 环境白名单 · 拒绝降级"),
-        ("checkpoint.py", "模型输入边界 · 步骤边界 · 恢复克隆"),
-        ("evidence.py", "工具结果原文 · content_sha256"),
-        ("mcp.py · McpManager", "stdio 子进程 · 单 in-flight · 失败不重发"),
+        ("core · PermissionRules", "run > conversation > global · HMAC 参数绑定"),
+        ("core · Sandbox", "Seatbelt · 环境白名单 · 拒绝降级"),
+        ("core · CheckpointStore", "模型输入边界 · 步骤边界 · 恢复克隆"),
+        ("core · EvidenceStore", "工具结果原文 · content_sha256"),
+        ("agent · McpManager", "stdio 子进程 · 单 in-flight · 失败不重发"),
     ]
     for i, (t, s) in enumerate(right):
         b.append(card(776, rows5[i], 676, 46, t, s, "amber", 13.5, 10.8))
@@ -320,7 +320,7 @@ def build_overview() -> str:
         b.append(card(776, rows4[i], 676, 40, t, s, "rose", 13, 10.5))
 
     ny = y4 + h4 + 34
-    b.append(note_line(760, ny, "数据目录默认 backend/.ovi-agent ｜ 工作区默认 backend/workspace ｜ 前端通过 WebSocket /rpc 与 Host 通信"))
+    b.append(note_line(760, ny, "数据目录默认 backend-java/.ovi-agent-java ｜ 工作区默认 backend-java/workspace ｜ 前端通过 WebSocket /rpc 与 Host 通信"))
     b.append(note_line(760, ny + 26, "长任务主线：Run 可中断可恢复 · 预算三级防失控 · 知识先候选后审核 · Skill 经验经 RSI 评估才发布", colour="#94A3B8", size=12))
     return svg_doc(W, H, b)
 
@@ -570,7 +570,7 @@ def build_tools() -> str:
                        subtitle="需要隔离但平台不支持时直接拒绝，绝不降级裸执行"))
     bounds = [
         ("文件边界", "resolve 折叠 .. 与符号链接\n必须仍在 workspace 内"),
-        ("进程边界", "shlex 拆 argv · 环境变量白名单\nmacOS Seatbelt · 非 macOS 拒绝"),
+        ("进程边界", "POSIX 风格命令切分 · 环境变量白名单\nmacOS Seatbelt · 非 macOS 拒绝"),
         ("网络边界", "SSRF 校验拒绝私网/回环\n重定向复检 · MCP 域名白名单"),
         ("审批作用域", "once / run / conversation / global\n无规则待审批 · 持久规则需系统密钥"),
     ]
@@ -841,7 +841,7 @@ def build_automation() -> str:
     trig = [
         ("once", "单次执行，执行后 status=completed"),
         ("interval", "按固定间隔计算下一次 next_run_at"),
-        ("cron", "croniter 解析 + IANA 时区"),
+        ("cron", "cron-utils 解析 + IANA 时区"),
         ("幂等键", "trigger_id = sha256(automation_id + '\\0' + scheduled_for)"),
     ]
     for i, (t, s) in enumerate(trig):
@@ -1223,7 +1223,7 @@ def build_rpc() -> str:
         b.append(card(776, rows_b[i], 676, 40, t, s, "rose", 13.2, 10.6))
 
     ny = yb + hb + 32
-    b.append(note_line(760, ny, "Host 侧 server.py 用同一个 WebSocket Hub 维护连接集合，向所有连接广播事件；HTTP 仅保留 /health、截图与交付物下载",
+    b.append(note_line(760, ny, "Host 侧 server/Hub 用同一个 WebSocket Hub 维护连接集合，向所有连接广播事件；HTTP 仅保留 /health、截图与交付物下载",
                        colour="#64748B", size=12.5))
     return svg_doc(W, H, b)
 
@@ -1449,7 +1449,7 @@ def build_compression() -> str:
     tb_h = 46
     tb_gap = 8
     table_h = block_h(len(table_rows), tb_h, tb_gap)
-    b.append(container(28, yc, 760, table_h, "B", "阈值与公式 · context.py", "teal",
+    b.append(container(28, yc, 760, table_h, "B", "阈值与公式 · ContextManager", "teal",
                        subtitle="全部为源码中的实际常量与表达式"))
     rows_t = rows(yc + TOP, len(table_rows), tb_h, tb_gap)
     for i, (t, s2) in enumerate(table_rows):
@@ -1523,7 +1523,7 @@ def build_memory_storage() -> str:
         b.append(card(776, rows_b[i], 676, 40, t, s, "teal", 13.2, 10.6))
 
     ny = yb + hb + 32
-    b.append(note_line(760, ny, "数据目录：backend/.ovi-agent/memory/*.md 与 CORE.md；SQLite 位于同目录，可整体由 Markdown 重建",
+    b.append(note_line(760, ny, "数据目录：backend-java/.ovi-agent-java/memory/*.md 与 CORE.md；SQLite 位于同目录，可整体由 Markdown 重建",
                        colour="#64748B", size=12.5))
     return svg_doc(W, H, b)
 
@@ -1629,9 +1629,9 @@ def build_deployment() -> str:
 
     ya = 56
     b.append(container(28, ya, 1444, block_h(1, 110, 0), "A", "四种运行形态", "blue",
-                       subtitle="同一套 Python 包，按入口区分"))
+                       subtitle="同一套 Spring Boot jar，按入口区分"))
     forms = [
-        ("本地开发", "backend: python -m ovi_agent.server\n127.0.0.1:8765\ndesktop: vite + electron:dev"),
+        ("本地开发", "mvn -pl backend-java spring-boot:run\n127.0.0.1:8765\ndesktop: vite + electron:dev"),
         ("Docker Compose", "compose.yaml 单服务\n命名卷 ovi-agent-data\n健康检查 /health"),
         ("基准评测容器", "ovi-agent:benchmark\nSWE-bench Verified / FeatureBench\n每题一次性容器"),
         ("RSI 评测容器", "ovi-agent:rsi\n无网络只读 + tmpfs\n仅 stdio 交换模型消息"),
@@ -1655,8 +1655,8 @@ def build_deployment() -> str:
 
     b.append(container(756, yb, 716, hb, "C", "运行目录与持久化", "teal", subtitle="默认值可在配置中覆盖"))
     dirs = [
-        ("数据目录", "backend/.ovi-agent：DB、settings、secrets、memory、skills"),
-        ("工作区", "backend/workspace：Agent 可读写范围"),
+        ("数据目录", "backend-java/.ovi-agent-java：DB、settings、secrets、memory、skills"),
+        ("工作区", "backend-java/workspace：Agent 可读写范围"),
         ("产物", "artifacts · screenshots 存于数据目录，按需下载"),
         ("环境变量", "OVI_AGENT_DATA_DIR / OVI_AGENT_WORKSPACE_DIR 可重定向"),
     ]
@@ -1664,7 +1664,7 @@ def build_deployment() -> str:
         b.append(card(776, rows_b[i], 676, 40, t, s, "teal", 13.2, 10.6))
 
     ny = yb + hb + 32
-    b.append(note_line(760, ny, "启动脚本 scripts/start.ps1 用 py -3.12 创建虚拟环境；容器入口为 ovi-agent / ovi-agent-host",
+    b.append(note_line(760, ny, "启动脚本 scripts/start.sh 构建并运行后端；容器入口 java -jar /app/ovi-agent-host.jar",
                        colour="#64748B", size=12.5))
     return svg_doc(W, H, b)
 

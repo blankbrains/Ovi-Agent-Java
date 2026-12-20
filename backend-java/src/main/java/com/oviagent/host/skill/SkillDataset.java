@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 
-/** 与 Python {@code ovi_agent.skill_dataset} 对齐：从真实 Run 重建可重放 Case、fingerprint、防泄漏。 */
+/** 从真实 Run 重建可重放 Case、fingerprint、防泄漏。 */
 public final class SkillDataset {
 
     private static final Pattern SENSITIVE = Pattern.compile(

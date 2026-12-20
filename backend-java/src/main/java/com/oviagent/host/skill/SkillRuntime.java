@@ -32,7 +32,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 
-/** 与 Python {@code ovi_agent.skill_runtime} 对齐：runtime / docker 两档试跑引擎。 */
+/** runtime / docker 两档试跑引擎。 */
 public final class SkillRuntime {
 
     private SkillRuntime() {}
@@ -118,7 +118,7 @@ public final class SkillRuntime {
         }
     }
 
-    /** 与 Python {@code skill_runtime.run_local} 等价的运行结果（供 TrialRunner 消费）。 */
+    /** Run 试跑结果（供 TrialRunner 消费）。 */
     @SuppressWarnings("unchecked")
     public static Map<String, Object> runtimeTrial(SkillTrials.TrialRunner runner, Map<String, Object> caseData,
                                                    String variant, Map<String, Object> skill, int repeat) {
@@ -185,7 +185,7 @@ public final class SkillRuntime {
         return out;
     }
 
-    /** 真实 Application 在一次性工作区中完成一次 Run（对应 Python run_local）。 */
+    /** 真实 Application 在一次性工作区中完成一次 Run。 */
     public static Map<String, Object> runLocal(Map<String, Object> payload, SkillTrials.TrialRunner runner, boolean docker) throws Exception {
         Path temp = Files.createTempDirectory("ovi-agent-trial-");
         try {
@@ -349,7 +349,7 @@ public final class SkillRuntime {
         return schema;
     }
 
-    /** 回放服务：与宿主相同 JVM 的 classpath 上启动 Java 版 SkillRecordServer（对应 Python skill_record_server.py）。 */
+    /** 回放服务：与宿主相同 JVM 的 classpath 上启动 SkillRecordServer。 */
     private static String replayCommand() {
         return System.getProperty("java.home") + java.io.File.separator + "bin" + java.io.File.separator + "java";
     }
@@ -363,7 +363,7 @@ public final class SkillRuntime {
         return args;
     }
 
-    /** 对应 Python {@code Session}：包装 TrialRunner 作为 executor。 */
+    /** 试跑会话：包装 TrialRunner 作为 executor。 */
     public static class Session implements SkillTrialRunner, com.oviagent.host.agent.ModelInvoker {
         public final RestrictedExecutor executor;
         private final SkillTrials.TrialRunner runner;
@@ -399,7 +399,7 @@ public final class SkillRuntime {
         }
     }
 
-    /** 容器内 worker 主循环：stdin 读请求、stdout 写模型请求/结果（对应 Python skill_runtime.worker）。 */
+    /** 容器内 worker 主循环：stdin 读请求、stdout 写模型请求/结果。 */
     public static void worker() throws Exception {
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         String payloadLine = in.readLine();
@@ -437,7 +437,7 @@ public final class SkillRuntime {
         System.out.flush();
     }
 
-    /** docker 引擎：一次性无网络只读容器，仅通过管道交换模型消息（对应 Python container）。 */
+    /** docker 引擎：一次性无网络只读容器，仅通过管道交换模型消息。 */
     public static Map<String, Object> container(Map<String, Object> payload, SkillTrials.TrialRunner runner) throws Exception {
         String name = "ovi-agent-trial-" + Util.uid();
         List<String> command = List.of(

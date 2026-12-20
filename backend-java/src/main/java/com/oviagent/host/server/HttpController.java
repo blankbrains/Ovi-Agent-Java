@@ -18,7 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** 与 Python 版 server.py 一致的 HTTP 端点：{@code /health}、交付物与截图下载。 */
+/** HTTP 端点：{@code /health}、交付物与截图下载。 */
 @RestController
 public class HttpController {
 

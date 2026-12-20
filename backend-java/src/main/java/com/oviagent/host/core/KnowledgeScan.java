@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/** 与 Python {@code ovi_agent.wiki.scan_knowledge} 对齐：标记敏感内容和提示注入。 */
+/** 标记敏感内容和提示注入。 */
 public final class KnowledgeScan {
 
     private static final Pattern SECRET = Pattern.compile(

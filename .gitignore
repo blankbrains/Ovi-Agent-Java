@@ -20,7 +20,7 @@ desktop/dist-new/
 desktop/dist-ovi/
 desktop/dist-check-*/
 
-# Python docs tooling
+# Docs tooling caches
 scripts/__pycache__/
 *.pyc
 .venv/

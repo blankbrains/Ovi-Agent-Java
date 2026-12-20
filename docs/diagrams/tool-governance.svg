@@ -140,7 +140,7 @@
 <rect x="402.5" y="638" width="340.5" height="66" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="411.5" y="649" width="4.5" height="44" rx="2.25" fill="#D64550"/>
 <text x="425.5" y="661.0" font-size="13.2" font-weight="700" fill="#1F2937">进程边界</text>
-<text x="425.5" y="678.2" font-size="10.4" fill="#64748B">shlex 拆 argv · 环境变量白名单</text>
+<text x="425.5" y="678.2" font-size="10.4" fill="#64748B">POSIX 风格命令切分 · 环境变量白名单</text>
 <text x="425.5" y="692.6" font-size="10.4" fill="#64748B">macOS Seatbelt · 非 macOS 拒绝</text>
 <rect x="757.0" y="638" width="340.5" height="66" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="766.0" y="649" width="4.5" height="44" rx="2.25" fill="#D64550"/>

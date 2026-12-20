@@ -183,12 +183,11 @@ class SkillAnalysisTest {
     }
 
     @Test
-    void fingerprintMatchesPythonDefaultJson() {
-        // Python: hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    void fingerprintMatchesCanonicalJson() {
         Map<String, Object> value = m("b", 1, "a", List.of("x", true));
-        assertEquals("{\"a\": [\"x\", true], \"b\": 1}", SkillTrials.pythonDefaultJson(value));
+        assertEquals("{\"a\": [\"x\", true], \"b\": 1}", SkillTrials.canonicalJson(value));
         assertEquals("{\"description\": \"Lookup records.\", \"instructions\": \"Use the source.\", \"name\": \"lookup\"}",
-                SkillTrials.pythonDefaultJson(INITIAL));
+                SkillTrials.canonicalJson(INITIAL));
     }
 
     @Test

@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 与 Python {@code ovi_agent.run_insights} 对齐：根据持久化事件汇总 Run 用量。 */
+/** 根据持久化事件汇总 Run 用量。 */
 public final class RunInsights {
 
     public static final String[] USAGE_FIELDS = {"input_tokens", "output_tokens", "total_tokens"};

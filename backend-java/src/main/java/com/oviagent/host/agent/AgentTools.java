@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 与 Python {@code ovi_agent.agent} 的 TOOLS / 计划模式白名单 / 核心工具集对齐。 */
+/** 工具声明、计划模式白名单与核心工具集。 */
 public final class AgentTools {
 
     public static final Set<String> PLAN_ALLOWED_TOOLS = Set.of(

@@ -107,5 +107,5 @@
 <rect x="785" y="475" width="4.5" height="18" rx="2.25" fill="#D64550"/>
 <text x="799" y="488.8" font-size="13.2" font-weight="700" fill="#1F2937">状态灯</text>
 <text x="1439" y="488.8" font-size="10.6" fill="#64748B" text-anchor="end">App 顶部横幅 + 侧栏 host-dot 显示连接状态</text>
-<text x="760" y="552" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">Host 侧 server.py 用同一个 WebSocket Hub 维护连接集合，向所有连接广播事件；HTTP 仅保留 /health、截图与交付物下载</text>
+<text x="760" y="552" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">Host 侧 server/Hub 用同一个 WebSocket Hub 维护连接集合，向所有连接广播事件；HTTP 仅保留 /health、截图与交付物下载</text>
 </svg>

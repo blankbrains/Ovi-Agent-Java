@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** 与 Python {@code ovi_agent.cli} 对齐的 CLI 入口：{@code chat} / {@code serve} / {@code skill-worker}。 */
+/** CLI 入口：{@code chat} / {@code serve} / {@code skill-worker}。 */
 public final class Cli {
 
     private Cli() {}

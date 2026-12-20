@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/** 与 Python {@code ovi_agent.skill_analysis} 对齐：bootstrap CI、符号检验、Shapley 归因与诊断。 */
+/** bootstrap CI、符号检验、Shapley 归因与诊断。 */
 public final class SkillAnalysis {
 
     public static final Map<String, Object> POLICY = new LinkedHashMap<>();

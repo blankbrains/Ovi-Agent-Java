@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * 与 Python {@code ovi_agent.mcp} 对齐：MCP stdio 子进程、单 in-flight、工具发现与刷新、失败语义。
+ * MCP stdio 子进程、单 in-flight、工具发现与刷新、失败语义。
  * Java 版用平台线程 + 阻塞队列实现请求-响应匹配。
  */
 public class McpManager {

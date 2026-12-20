@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 与 Python {@code ovi_agent.benchmark_worker} 对齐：在一次性 Docker 容器内跑一个基准任务
+ * 在一次性 Docker 容器内跑一个基准任务
  * （SWE-bench Verified / FeatureBench）。
  */
 public final class BenchmarkWorker {

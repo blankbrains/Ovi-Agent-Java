@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** 与 Python {@code ovi_agent.runtime_policy} 对齐：三级预算与重复调用守卫。 */
+/** 三级预算与重复调用守卫。 */
 public final class RuntimePolicy {
 
     private RuntimePolicy() {}

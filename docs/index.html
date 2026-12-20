@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ovi-Agent 项目文档（Java 版）</title>
-<meta name="description" content="Ovi-Agent Java 版文档站；Python 版为独立仓库与独立站点。">
+<title>Ovi-Agent 项目文档</title>
+<meta name="description" content="Ovi-Agent：从零实现的长任务本地 AI Agent Harness —— Electron 桌面工作台 + Java 17 / Spring Boot 3 Host。">
 <style>
 :root{
   --bg:#ffffff; --bg-soft:#f7f9fc; --ink:#0f172a; --muted:#5b6b82; --line:#e6ecf5;
@@ -30,18 +30,13 @@ a:hover{text-decoration:underline}
 .topbar .dot{width:22px;height:22px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#7c3aed);box-shadow:0 4px 10px rgba(37,99,235,.28)}
 .topbar .tag{font-size:12px;color:var(--muted);font-weight:500;margin-left:2px}
 .topbar .spacer{flex:1}
-.topbar .gh{
-  font-size:12.5px;color:#334155;border:1px solid var(--line);border-radius:999px;
-  padding:5px 12px;background:#fff;
+.topbar .nav{display:flex;align-items:center;gap:8px}
+.topbar .nav a{
+  font-size:12.5px;font-weight:600;color:#334155;border:1px solid var(--line);border-radius:999px;
+  padding:5px 13px;background:#fff;
 }
-.topbar .gh:hover{text-decoration:none;background:var(--bg-soft)}
-/* version switcher */
-.versions{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#fff}
-.versions a{
-  font-size:12.5px;font-weight:600;color:#5b6b82;padding:4px 13px;border-radius:999px;line-height:1.5;
-}
-.versions a:hover{text-decoration:none;color:#1d4ed8;background:#eff6ff}
-.versions a.active{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;box-shadow:0 3px 8px rgba(37,99,235,.25)}
+.topbar .nav a:hover{text-decoration:none;background:var(--bg-soft)}
+.topbar .nav a.active{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border-color:transparent;box-shadow:0 3px 8px rgba(37,99,235,.25)}
 /* layout */
 .layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:0;align-items:start}
 .sidebar{
@@ -117,26 +112,27 @@ tbody tr:last-child td{border-bottom:0}
   background:linear-gradient(135deg,#2563eb,#7c3aed);box-shadow:0 14px 30px rgba(37,99,235,.28);
 }
 .landing h1{font-size:38px;line-height:1.2;margin:0 0 12px;letter-spacing:-.8px}
-.landing .sub{font-size:16px;color:var(--muted);max-width:640px;margin:0 auto;line-height:1.7}
+.landing .sub{font-size:16px;color:var(--muted);max-width:680px;margin:0 auto;line-height:1.7}
 .landing .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 .landing .chip{
   font-size:12.5px;font-weight:600;padding:5px 13px;border-radius:999px;
   border:1px solid var(--line);background:var(--bg-soft);color:#475569;
 }
-.landing .cards{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.vcard{
-  display:block;border:1px solid var(--line);border-radius:20px;padding:26px 26px 22px;
-  background:#fff;box-shadow:0 8px 26px rgba(15,23,42,.07);color:var(--ink);
+.landing .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.landing .cta a{
+  font-size:14px;font-weight:700;padding:10px 22px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#1f2937;
+}
+.landing .cta a.primary{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(37,99,235,.28)}
+.landing .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+.fcard{
+  display:block;border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;
+  background:#fff;box-shadow:0 8px 26px rgba(15,23,42,.06);color:var(--ink);
   transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
 }
-.vcard:hover{text-decoration:none;transform:translateY(-3px);box-shadow:0 16px 38px rgba(15,23,42,.12);border-color:#c7d7f5}
-.vcard .head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.vcard .name{font-size:20px;font-weight:800;letter-spacing:-.2px}
-.vcard .badge{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:auto}
-.badge.stable{background:#e6f7ef;color:#0b7a52;border:1px solid #b7e5cf}
-.badge.wip{background:#fff4e0;color:#b45309;border:1px solid #f6d6a6}
-.vcard .desc{font-size:14px;color:#5b6b82;line-height:1.7;margin:0 0 14px;min-height:48px}
-.vcard .go{font-size:13px;font-weight:700;color:var(--blue)}
+.fcard:hover{text-decoration:none;transform:translateY(-3px);box-shadow:0 16px 38px rgba(15,23,42,.12);border-color:#c7d7f5}
+.fcard .ic{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.04em}
+.fcard .name{font-size:16.5px;font-weight:800;margin:6px 0 6px;letter-spacing:-.2px}
+.fcard .desc{font-size:13.5px;color:#5b6b82;line-height:1.7;margin:0}
 .landing .foot{margin-top:44px;text-align:center;color:#94a3b8;font-size:12.5px;line-height:1.9}
 .landing .foot code{font-size:.92em}
 @media (max-width:1000px){
@@ -147,7 +143,7 @@ tbody tr:last-child td{border-bottom:0}
   .landing h1{font-size:30px}
 }
 @media print{
-  .topbar,.sidebar,.totop,.versions{display:none}
+  .topbar,.sidebar,.totop{display:none}
   .layout{display:block}
   .content{max-width:none;padding:0}
   pre{white-space:pre-wrap}
@@ -156,32 +152,34 @@ tbody tr:last-child td{border-bottom:0}
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="" title="返回版本选择"><span class="dot"></span>Ovi-Agent<span class="tag">项目文档 · Java 版</span></a>
+  <a class="brand" href="" title="Ovi-Agent 文档"><span class="dot"></span>Ovi-Agent<span class="tag">项目文档</span></a>
   <div class="spacer"></div>
-  <div class="versions"><a class="" href="java/">Java</a><a class="" href="https://blankbrains.github.io/Ovi-Agent/" target="_blank" rel="noopener">Python ↗</a></div>
-  <a class="gh" target="_blank" rel="noopener" href="https://github.com/blankbrains/Ovi-Agent-Java">GitHub 仓库</a>
+  <nav class="nav"><a class="" href="java/">项目文档</a><a href="#architecture">架构图</a><a target="_blank" rel="noopener" href="https://github.com/blankbrains/Ovi-Agent-Java">GitHub</a></nav>
 </header>
 
 <div class="landing">
   <div class="hero">
     <div class="logo"></div>
-    <h1>Ovi-Agent 项目文档</h1>
-    <p class="sub">从零实现的长任务本地 AI Agent Harness —— Electron 桌面工作台 + 本地 Host，覆盖 Run 生命周期、检查点恢复、上下文治理、审批沙箱、记忆与 Skill 自进化。本仓库是 <b>Java 后端移植版</b>，与 Python 版两套独立并存。</p>
+    <h1>Ovi-Agent</h1>
+    <p class="sub">从零实现的长任务本地 AI Agent Harness —— Electron 桌面工作台 + Java Host（Spring Boot 3 + Java 17），覆盖 Run 生命周期、检查点恢复、上下文治理、审批沙箱、分层记忆、MCP 与 Skill 自进化。</p>
     <div class="chips">
       <span class="chip">Java 17 + Spring Boot 3.5</span>
       <span class="chip">JSON-RPC 2.0 · 70 方法</span>
-      <span class="chip">SQLite schema v6</span>
-      <span class="chip">契约 1:1 兼容</span>
-      <span class="chip">62 JUnit 全绿</span>
+      <span class="chip">SQLite schema v6 · FTS5</span>
+      <span class="chip">65 JUnit 用例</span>
+      <span class="chip">三阶段 Docker 镜像</span>
+    </div>
+    <div class="cta">
+      <a class="primary" href="java/">阅读项目文档 →</a>
+      <a target="_blank" rel="noopener" href="https://github.com/blankbrains/Ovi-Agent-Java">GitHub 仓库 ↗</a>
+      <a href="#architecture">架构图</a>
     </div>
   </div>
-  <div class="cards">
-    <a class="vcard" href="java/"><div class="head"><span class="name">Java 版</span><span class="badge stable">当前版本</span></div><p class="desc">Spring Boot 3.5 + Java 17 + sqlite-jdbc 后端，与 Python 版对外契约 1:1 兼容（70 个 RPC 方法 / SQLite schema v6 / 行为不变量）。</p><div class="go">查看文档 →</div></a><a class="vcard" href="https://blankbrains.github.io/Ovi-Agent/" target="_blank" rel="noopener"><div class="head"><span class="name">Python 版</span><span class="badge stable">独立仓库</span></div><p class="desc">FastAPI + uvicorn + aiosqlite 后端，独立仓库与独立文档站。</p><div class="go">前往 Python 版文档站 ↗</div></a>
-  </div>
-  <div class="foot">
-    本仓库：<a target="_blank" rel="noopener" href="https://github.com/blankbrains/Ovi-Agent-Java">blankbrains/Ovi-Agent-Java</a> ｜
-    Python 版：<a target="_blank" rel="noopener" href="https://github.com/blankbrains/Ovi-Agent">blankbrains/Ovi-Agent</a>（<a target="_blank" rel="noopener" href="https://blankbrains.github.io/Ovi-Agent/">独立文档站</a>）<br>
-    图表资源 <code>/diagrams/</code> 两版共用
+  <div class="cards"><a class="fcard" href="java/#七agent-runtime-与-agent-loop"><div class="ic">01</div><div class="name">长任务运行时</div><p class="desc">Run 状态机、检查点、中断/恢复、三级预算（token + 模型调用）、重复调用与停滞守卫、证据与完整 Trace。</p></a><a class="fcard" href="java/#九上下文治理与分层记忆"><div class="ic">02</div><div class="name">上下文治理</div><p class="desc">每步预算推导、长工具结果首尾截断、旧前缀滚动摘要（模型总结 + 校验 + 回退）、按轮次丢弃与上限校验。</p></a><a class="fcard" href="java/#十三工具治理审批与沙箱"><div class="ic">03</div><div class="name">工具治理与安全</div><p class="desc">Plan 白名单、tool_catalog 按需激活、审批作用域 once/run/conversation/global、HMAC 参数绑定、Seatbelt 沙箱、SSRF 校验。</p></a><a class="fcard" href="java/#十长期记忆和任务状态"><div class="ic">04</div><div class="name">分层记忆与知识</div><p class="desc">长期记忆、核心记忆、Wiki、Task Spec 全部候选制 + 5 项人工检查；SQLite + Markdown 双存储，FTS5 trigram + 向量 RRF。</p></a><a class="fcard" href="java/#十四mcp-与-skill-扩展自进化"><div class="ic">05</div><div class="name">扩展与自进化</div><p class="desc">MCP 子进程管理、Skill 安装/版本/恢复、重复成功轨迹 → Skill 候选 → 受控 A/B 评测（RSI）→ 人工复核 → 发布/回滚。</p></a><a class="fcard" href="java/#十五自动化证据与交付物"><div class="ic">06</div><div class="name">自动化与交付</div><p class="desc">once/interval/cron 调度（IANA 时区）、BEGIN IMMEDIATE 幂等认领、文件与 URL 交付物发布、下载鉴权。</p></a></div>
+  <div class="foot" id="architecture">
+    <h3 style="color:#1f2937;font-size:17px;font-weight:800;margin:0 0 16px">架构图</h3>
+    <p style="margin:0 0 10px">24 张彩色分层架构图，覆盖整体架构、Run 主循环、上下文压缩、审批、安全、记忆、RSI 与部署：<a href="java/#附录架构图索引">见文档附录</a>。</p>
+    <p>仓库：<a target="_blank" rel="noopener" href="https://github.com/blankbrains/Ovi-Agent-Java">blankbrains/Ovi-Agent-Java</a> ｜ 站点：<code>https://blankbrains.github.io/Ovi-Agent-Java/</code></p>
   </div>
 </div>
 </body>

@@ -19,7 +19,7 @@ import java.util.concurrent.Executors;
 import java.util.function.BiFunction;
 
 /**
- * 维护前端 WebSocket 连接并广播服务端通知（对应 Python {@code server.Hub}），
+ * 维护前端 WebSocket 连接并广播服务端通知，
  * 同时是 {@code /rpc} 的 JSON-RPC 2.0 分发入口。
  */
 @Component
@@ -88,7 +88,7 @@ public class Hub extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        // 与 Python server.py 对齐：配置了 web_dir 时，/rpc 校验 Origin 必须在 allowed_origins 中，否则以 1008 关闭。
+        // 配置了 web_dir 时，/rpc 校验 Origin 必须在 allowed_origins 中，否则以 1008 关闭。
         if (webEnabled()) {
             String origin = session.getHandshakeHeaders().getOrigin();
             boolean allowed = false;

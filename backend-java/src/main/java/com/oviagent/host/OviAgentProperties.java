@@ -6,11 +6,11 @@ import org.springframework.stereotype.Component;
 import java.nio.file.Path;
 
 /**
- * 与 Python 版 {@code ovi_agent.config.Settings} 对齐的环境配置。
+ * 环境配置（{@code OVI_AGENT_*} 前缀）。
  *
  * <p>所有环境变量统一使用 {@code OVI_AGENT_*} 前缀；默认数据目录为
  * {@code backend-java/.ovi-agent-java}，数据库文件 {@code ovi-agent-java.db}，
- * 以便与 Python 版（{@code backend/.ovi-agent}）在同机并存时互不干扰。</p>
+ * 可由 {@code OVI_AGENT_DATA_DIR} / {@code OVI_AGENT_WORKSPACE_DIR} 覆盖。</p>
  */
 @Component
 @ConfigurationProperties(prefix = "ovi-agent")

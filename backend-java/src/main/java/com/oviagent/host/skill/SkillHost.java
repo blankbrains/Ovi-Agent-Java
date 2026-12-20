@@ -36,7 +36,7 @@ public interface SkillHost {
     ComputerClient computerClient();
 
     /**
-     * 在真实 Application 上以 trial 执行器跑一次 Run（对应 Python skill_runtime.run_local）。
+     * 在真实 Application 上以 trial 执行器跑一次 Run。
      * 返回 {@code {answer, trace, read_step, informed, stop_reason, checkpoint, failed}}。
      */
     Map<String, Object> runTrialRun(Map<String, Object> payload, SkillTrialRunner session, SkillRuntime.RestrictedExecutor executor);

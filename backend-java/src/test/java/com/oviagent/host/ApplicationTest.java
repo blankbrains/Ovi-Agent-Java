@@ -372,6 +372,37 @@ class ApplicationTest {
     }
 
     @Test
+    void multiStepUsageIsAggregatedPerStepAndTraceCountsSteps() throws Exception {
+        String cid = String.valueOf(Json.toMap(rpcMap("conversation.create", new LinkedHashMap<>()).get("conversation")).get("id"));
+        String rid = "run-usage-steps";
+        String stamp = Util.now();
+        app.db().execute("INSERT INTO runs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                rid, cid, "running", "Two steps", stamp, stamp, stamp, null, null, null, null, null, null, null, null, "normal");
+        String[] calls = {"1", "2"};
+        ModelInvoker fake = (messages, extra, base, textDelta, reasoningDelta) -> {
+            if ("1".equals(calls[0])) {
+                calls[0] = "2";
+                return new ModelClient.ModelReply("", null,
+                        List.of(m("id", "c1", "name", "tool_catalog", "arguments", m("query", "memory"))),
+                        m("input_tokens", 100, "output_tokens", 10, "total_tokens", 110));
+            }
+            return new ModelClient.ModelReply("Done", null, new ArrayList<>(),
+                    m("input_tokens", 120, "output_tokens", 15, "total_tokens", 135));
+        };
+        app.executeRunForTest(rid, null, fake);
+        Map<String, Object> trace = rpcMap("trace.get", m("run_id", rid));
+        Map<String, Object> summary = Json.toMap(trace.get("usage_summary"));
+        Map<String, Object> main = Json.toMap(summary.get("main_agent"));
+        // 两步模型请求必须按 step 分别保留，不能互相覆盖。
+        assertEquals(2, ((Number) main.get("model_calls")).intValue());
+        assertEquals(245, ((Number) main.get("total_tokens")).intValue());
+        assertEquals(220, ((Number) main.get("input_tokens")).intValue());
+        assertEquals(25, ((Number) main.get("output_tokens")).intValue());
+        assertEquals(2, ((Number) Json.toMap(trace.get("trace")).get("steps")).intValue());
+        assertEquals(245, ((Number) Json.toMap(Json.toMap(trace.get("usage_summary")).get("provider_total")).get("total_tokens")).intValue());
+    }
+
+    @Test
     void traceGetHidesModelRequestPayloadByDefault() throws Exception {
         String cid = String.valueOf(Json.toMap(rpcMap("conversation.create", new LinkedHashMap<>()).get("conversation")).get("id"));
         String rid = "run-hide";

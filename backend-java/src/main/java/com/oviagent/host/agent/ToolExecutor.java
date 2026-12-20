@@ -30,8 +30,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 与 Python {@code ovi_agent.agent.ToolExecutor} 对齐：工具执行边界，先确认可见性与权限，
- * 再交给本地或外部实现。阻塞式（同步）实现由上层在虚拟/平台线程中调用。
+ * 工具执行边界：先确认可见性与权限，再交给本地或外部实现。
+ * 阻塞式（同步）实现由上层在线程池中调用。
  */
 public class ToolExecutor {
 
@@ -586,7 +586,7 @@ public class ToolExecutor {
         }
     }
 
-    /** POSIX 风格命令切分（对应 Python shlex.split）；Windows 下也按空白切分。 */
+    /** POSIX 风格命令切分（支持单双引号与反斜杠转义）；Windows 下也按空白切分。 */
     static List<String> splitCommand(String command) {
         List<String> out = new ArrayList<>();
         if (command == null) return out;

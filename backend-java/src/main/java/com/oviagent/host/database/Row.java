@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** 单行查询结果（列名 → 值），对应 Python 的 aiosqlite.Row。 */
+/** 单行查询结果（列名 → 值）。 */
 public class Row extends LinkedHashMap<String, Object> {
 
     public Row() {}

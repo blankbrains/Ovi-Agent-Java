@@ -24,7 +24,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 对照 Python {@code tests/test_skill_rsi.py} 的纯逻辑 + 流程断言：
+ * RSI 纯逻辑 + 流程断言：
  * 覆盖 edit 守卫、ablations 依赖编辑、compare/decision 门槛、suite 校验与数据隔离。
  */
 class SkillRsiTest {

@@ -24,7 +24,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** 与 Python {@code ovi_agent.memory_search} 对齐：FTS5 trigram + 可选向量召回 + RRF 融合。 */
+/** FTS5 trigram + 可选向量召回 + RRF 融合。 */
 public class MemorySearch {
 
     /** 可选向量嵌入适配器；与聊天模型设置相互独立。 */

@@ -1,6 +1,6 @@
-# 与 Python 版 ovi_agent/config.py 对齐的环境变量映射（OVI_AGENT_*）。
+# 环境变量映射（OVI_AGENT_* 前缀）。
 # Java 版默认数据目录为 backend-java/.ovi-agent-java、数据库 ovi-agent-java.db，
-# 与 Python 版并存时互不干扰；仍可用 OVI_AGENT_DATA_DIR / OVI_AGENT_WORKSPACE_DIR 覆盖。
+# 可用 OVI_AGENT_DATA_DIR / OVI_AGENT_WORKSPACE_DIR 覆盖。
 server:
   address: ${OVI_AGENT_HOST:127.0.0.1}
   port: ${OVI_AGENT_PORT:8765}

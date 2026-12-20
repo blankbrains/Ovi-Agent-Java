@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** 与 Python {@code ovi_agent.computer} 对齐：Swift helper 子进程、文件锁租约、session/observation 校验。 */
+/** Swift helper 子进程、文件锁租约、session/observation 校验。 */
 public class ComputerClient {
 
     public static class ComputerBusyError extends RuntimeException {

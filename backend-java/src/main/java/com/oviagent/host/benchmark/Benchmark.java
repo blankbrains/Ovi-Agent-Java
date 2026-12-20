@@ -19,14 +19,14 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 与 Python {@code ovi_agent.benchmark} 对齐：SWE-bench Verified / FeatureBench 批量推理入口。
- * Java 版从 HuggingFace datasets-server API 拉取任务行（与 Python datasets.load_dataset 同一数据源）。
+ * 基准评测入口：SWE-bench Verified / FeatureBench 批量推理。
+ * 任务行从 HuggingFace datasets-server API 拉取，不依赖本地 datasets 库。
  */
 public final class Benchmark {
 
     private Benchmark() {}
 
-    /** 对应 Python docker_command：组装一次性基准容器启动命令（Java 镜像）。 */
+    /** 组装一次性基准容器启动命令。 */
     public static List<String> dockerCommand(String benchmark, Map<String, Object> row, String image) {
         String[] envNames = {"OVI_AGENT_PROVIDER", "OVI_AGENT_MODEL", "OVI_AGENT_API_KEY", "OVI_AGENT_BASE_URL",
                 "OVI_AGENT_MAX_STEPS", "OVI_AGENT_RUN_WARNING_MODEL_CALLS", "OVI_AGENT_RUN_FINALIZATION_MODEL_CALLS",
@@ -67,7 +67,7 @@ public final class Benchmark {
         return command;
     }
 
-    /** 从 HuggingFace datasets-server 拉取任务行（替代 Python datasets 依赖）。 */
+    /** 从 HuggingFace datasets-server 拉取任务行。 */
     public static List<Map<String, Object>> loadRows(String benchmark, java.util.Set<String> ids, Integer limit) {
         String dataset = "swebench".equals(benchmark) ? "princeton-nlp/SWE-bench_Verified" : "LiberCoders/FeatureBench";
         String config = "swebench".equals(benchmark) ? "default" : "default";

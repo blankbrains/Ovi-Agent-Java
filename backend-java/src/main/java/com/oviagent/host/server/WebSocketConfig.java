@@ -7,7 +7,7 @@ import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
 import org.springframework.web.socket.server.standard.ServletServerContainerFactoryBean;
 
-/** 注册 {@code /rpc} 原生 WebSocket 端点（对应 Python FastAPI 的 {@code @app.websocket("/rpc")}）。 */
+/** 注册 {@code /rpc} 原生 WebSocket 端点。 */
 @Configuration
 @EnableWebSocket
 public class WebSocketConfig implements WebSocketConfigurer {

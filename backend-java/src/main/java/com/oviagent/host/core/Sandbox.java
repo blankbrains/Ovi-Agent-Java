@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
-/** 与 Python {@code ovi_agent.sandbox} 对齐：路径解析、环境变量白名单、macOS Seatbelt、拒绝降级。 */
+/** 路径解析、环境变量白名单、macOS Seatbelt、拒绝降级。 */
 public class Sandbox {
 
     public static class SandboxError extends RuntimeException {

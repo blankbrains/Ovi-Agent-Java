@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** 对照 Python test_server.test_web_bundle_and_origin_guard：内置前端静态资源与来源校验。 */
+/** 内置前端静态资源与来源校验。 */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class WebBundleTest {
 
@@ -90,7 +90,7 @@ class WebBundleTest {
         badHeaders.setOrigin("https://untrusted.example");
         WebSocketSession bad = client.execute(new TextWebSocketHandler() {
         }, badHeaders, URI.create("ws://localhost:" + port + "/rpc")).get(5, TimeUnit.SECONDS);
-        // 服务端在 afterConnectionEstablished 中关闭连接（对应 Python 的 ws.close(code=1008)）。
+        // 服务端在 afterConnectionEstablished 中关闭连接（关闭码 1008）。
         long deadline = System.currentTimeMillis() + 5000;
         while (bad.isOpen() && System.currentTimeMillis() < deadline) {
             Thread.sleep(50);
