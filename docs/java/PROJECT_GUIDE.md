@@ -125,7 +125,7 @@
 - **Java Host**（`backend-java/`，Spring Boot 3 + Java 17）：执行进程，通过 **WebSocket + JSON-RPC 2.0** 暴露 **70 个方法**，负责 Agent 执行循环、审批、检查点、上下文治理、记忆、工具执行与 MCP。
 - **SQLite 数据库**（`backend-java/.ovi-agent-java/ovi-agent-java.db`）：保存会话、消息、Run、事件、记忆、审批、技能，是系统唯一的事实来源。
 
-它补齐模型之外的能力：**工具调用**（读文件、写文件、执行命令、联网搜索）、**长任务执行**（多轮循环、中断后可恢复）、**操作安全**（敏感操作先审批、路径沙箱、环境变量白名单）、**经验复用**（重复成功的做法整理为 Skill）。这些能力的共同前提是：模型只负责提议，是否执行由 Host 决定。
+它提供模型之外的能力：**工具调用**（读文件、写文件、执行命令、联网搜索）、**长任务执行**（多轮循环、中断后可恢复）、**操作安全**（敏感操作先审批、路径沙箱、环境变量白名单）、**经验复用**（重复成功的做法整理为 Skill）。这些能力的共同前提是：模型只负责提议，是否执行由 Host 决定。
 
 ![Ovi-Agent 整体架构](diagrams/architecture-overview.svg)
 
@@ -196,7 +196,7 @@
 - **Function Calling / Tool Calling**：请求中声明可用工具及其参数格式，模型返回结构化调用，如 `{name: "read_file", arguments: {path: "README.md"}}`。模型只负责提议，执行由 Harness 完成。
 - **SSE（Server-Sent Events）**：服务器向客户端持续推送文本的 HTTP 技术。模型逐 token 生成，SSE 使前端可以边接收边展示，而不必等待完整响应。
 - **WebSocket**：浏览器与服务端之间的双向长连接。请求/响应与服务端主动推送（如审批结果）都通过该连接传输。
-- **JSON-RPC 2.0**：一种用 JSON 格式写「远程调用」的约定：请求 `{jsonrpc:"2.0", id, method, params}`，响应 `{jsonrpc:"2.0", id, result|error}`；没有 `id` 的叫做「通知」，用来广播事件。
+- **JSON-RPC 2.0**：一种用 JSON 格式写「远程调用」的约定：请求 `{jsonrpc:"2.0", id, method, params}`，响应 `{jsonrpc:"2.0", id, result|error}`；没有 `id` 的称为通知，用于广播事件。
 - **RPC（Remote Procedure Call）**：远程过程调用，即以本地函数调用的形式调用另一个进程中的函数。本项目中调用方是桌面端，被调用方是本机 127.0.0.1 上的 Host 进程。
 
 ### 2.3 上下文、Token、记忆、任务状态
@@ -247,7 +247,7 @@
 
 *图：普通 Run 的执行闭环（接收消息 → 预算 → 上下文 → 检查点 → 模型 → 工具 → 完成后处理；下方为防失控守卫）*
 
-以对话页输入「把 `src/A.java` 里的 `TODO` 注释改成正式说明，然后跑一下测试」为例：
+以对话页输入「把 `src/A.java` 里的 `TODO` 注释改成正式说明，并运行测试」为例：
 
 1. **前端发送**：桌面端调用 `conversation.send`，参数为 `{conversation_id, content, mode:"normal"}`。
 2. **写入消息**：Host 将该消息写入 `messages` 表（`role=user`）；若为会话第一条消息，用前 80 个字自动生成会话标题。
@@ -285,7 +285,7 @@
 ### 4.4 自动化与桌面操作分支
 
 - **自动化**：`automation.create` 支持 once/interval/cron（IANA 时区），后台循环每秒检查到期任务；认领使用 `BEGIN IMMEDIATE` 事务，以 `scheduled_for` 去重；服务重启时已运行的自动化 Run 标记 interrupted、尚未开始的 pending Run 恢复一次。自动化触发的 Run 与普通 Run 共用执行循环。
-- **桌面操作**：`computer_*` 工具先 `computer_observe` 获取 observation（截图 + 元素树），再基于元素引用点击/输入/滚动等；除 observe/open_app/focus_app 外必须携带最新 `observation_id`；电脑被文件锁租约独占，Session 校验防串台，坏情况由 `ComputerGuard` 停机。
+- **桌面操作**：`computer_*` 工具先 `computer_observe` 获取 observation（截图 + 元素树），再基于元素引用点击/输入/滚动等；除 observe/open_app/focus_app 外必须携带最新 `observation_id`；电脑被文件锁租约独占，Session 校验防串台，异常情况由 `ComputerGuard` 停止运行。
 
 ![桌面操作：观察-行动循环与停滞守卫](diagrams/computer-flow.svg)
 
@@ -323,7 +323,7 @@ mvn -B test          # 66 个 JUnit 5 用例
 mvn -B package       # 产出 target/ovi-agent-host.jar（可执行 fat jar）
 ```
 
-**第 2 步：配模型**（环境变量或桌面端设置页，二选一）
+**第 2 步：配置模型**（环境变量或桌面端设置页，二选一）
 
 ```bash
 export OVI_AGENT_PROVIDER=openai                  # openai / qwen / deepseek / anthropic
@@ -403,7 +403,7 @@ backend-java/.ovi-agent-java/
 └── settings/                secrets.json 等设置
 ```
 
-工作区 `backend-java/workspace/` 是 Agent 唯一能读写的目录，所有路径都会经过 `Sandbox.resolve` 校验，不能逃出去。
+工作区 `backend-java/workspace/` 是 Agent 唯一能读写的目录，所有路径都会经过 `Sandbox.resolve` 校验，无法越出工作区。
 
 ## 六、系统架构
 
@@ -426,7 +426,7 @@ backend-java/.ovi-agent-java/
 
 ### 6.2 70 个 RPC 方法地图
 
-前端和 Host 之间只通过这 70 个方法对话。按功能分组：
+前端与 Host 之间只通过这 70 个方法通信，按功能分组如下：
 
 ![RPC 地图：70 个 JSON-RPC 方法按功能分组](diagrams/beginner-rpc.svg)
 
@@ -485,7 +485,7 @@ baseSystem
 ③ 保存检查点      checkpoints.save(... next_step=steps)
 ④ 模型调用        model.complete(...)                ← 流式 delta 广播
 ⑤ 写入 assistant 消息 + 累加 usage
-⑥ 判断：有工具调用吗？
+⑥ 判断是否包含工具调用：
      ├─ 没有 → 结束循环，Run completed
      └─ 有   → 逐个执行工具 → 写 tool 消息/事件/证据 → 检查点 next_step=steps+1 → 下一轮
 ```
@@ -578,7 +578,7 @@ step=2  model_request    request_sha256=14c5...   (多了 tool 结果)
 - `tool_call` 事件（模型请求的调用）
 - `tool_result` 事件（执行结果）
 - `evidence` 证据（原文 + `content_sha256`）
-- 一条 `role=tool` 消息（`tool_call_id` 对应上，下一轮模型能看到）
+- 一条 `role=tool` 消息（带 `tool_call_id`，供下一轮模型匹配）
 
 `ModelClient` 支持三种协议，最终都归一成 `ModelReply(content, reasoning, tool_calls, usage)`：
 
@@ -635,7 +635,7 @@ while ((line = reader.readLine()) != null) {
 | 电脑停滞守卫 | 连续失败或画面指纹不变 3 次 | `computer_stagnation` 失败 |
 | 上下文上限 | 最终估算超 `max_input` | 抛 `IllegalArgumentException` |
 
-三级预算和重复调用守卫都写在 `core/RuntimePolicy.java` 里，逻辑很短、可以直接读：
+三级预算与重复调用守卫实现在 `core/RuntimePolicy.java` 中，代码较短：
 
 ```java
 // core/RuntimePolicy.java · RunBudgetConfig / RunBudget.evaluate
@@ -1377,8 +1377,8 @@ public String recall(String query) {
 
 ### 11.4 两道关口：计划确认与工具审批
 
-- **计划确认**（`task.plan_accept`）：管「这件事做不做」。
-- **工具审批**（`approval.*`）：管「这一步能不能做」。
+- **计划确认**（`task.plan_accept`）：决定是否执行该计划。
+- **工具审批**（`approval.*`）：决定该次工具调用是否放行。
 
 即使计划被接受，执行工具时仍然要审批——这是两道独立的关口。
 
@@ -1539,7 +1539,7 @@ RSI（`SkillRSI`）：`snapshot` 冻结当前版本 → `observations` 统计读
 
 *图：RSI 评估引擎：三档执行引擎、数据集重建与评测流水线*
 
-**流程**：RSI 对 Skill 做类似临床试验的评测——先在真实任务数据集上让旧版与新版各跑一遍（A/B），用统计检验判断新版是否确实更好而非偶然；再用未参与调优的留出集验证；最后人工复核后才允许发布，任一步不通过即回滚。
+**流程**：RSI 对 Skill 的评测分阶段进行——先在真实任务数据集上对比旧版与新版（A/B），用统计检验判断新版是否显著优于旧版；再用未参与调优的留出集验证；最后经人工复核才允许发布，任一步不通过即回滚。
 
 **对应代码 1：单点锚点编辑（`skill/SkillRSI.java`）**。每轮只允许一处 `find → replace`，锚点必须唯一，改动有长度上限，改完重新校验：
 
@@ -1613,7 +1613,7 @@ public static List<String> releaseChecks(Map<String, Object> report) {
 }
 ```
 
-**对应代码 3：最终人工复核（`skill/SkillRSI.java`）**。发布前把「实验可复核、五项检查齐全、`winner_hash` 一致、当前版本未变、候选仍合格」全部重新校验一遍：
+**对应代码 3：最终人工复核（`skill/SkillRSI.java`）**。发布前重新校验以下条件：实验可复核、五项检查齐全、`winner_hash` 一致、当前版本未变、候选仍合格：
 
 ```java
 // skill/SkillRSI.java · SkillRSI.review
@@ -1785,7 +1785,7 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 
 ## 十七、项目面经
 
-**Q：这个项目和「框架」（比如 LangChain）有什么区别？**
+**Q：这个项目与「框架」（如 LangChain）有什么区别？**
 A：框架提供的是抽象 DSL，很多关键可靠性逻辑被黑盒封装；本项目提供的是「模型之外的一套机制」——长任务可靠性（检查点、预算、审批、沙箱、上下文压缩）与知识治理（候选审核、RSI），所有环节可控、可测、可审计，关键行为都写成了可验证的不变量测试。
 
 **Q：为什么用 Spring Boot 而不是更轻量的 HttpServer？**
@@ -1800,13 +1800,13 @@ A：四类失败——上下文膨胀、重复循环、预算失控、崩溃中�
 **Q：检查点保存哪些内容？恢复后会不会重复执行？**
 A：保存模型消息、用量、下一步序号、任务 ID、激活工具、模型调用次数。恢复克隆状态创建新 Run，从下一步继续，不重放已完成工具；MCP 失败不重发并标记不确定。
 
-**Q：上下文超出预算时怎么处理？**
+**Q：上下文超出预算时如何处理？**
 A：先截断长工具结果（首尾保留）；仍超就保留近期片段、对旧前缀摘要并持久化；再不够就按用户轮次丢弃最早消息；仍超 max_input 则报错，防止静默超窗。工具调用与结果不拆散。
 
 **Q：为什么工具按需激活而不是全部提供给模型？**
 A：工具声明占用上下文与选择成本；核心工具常驻，其余通过 `tool_catalog` 按能力检索激活（每次最多 8 个），避免一次性暴露几十个工具；恢复时能从检查点恢复已激活集合。
 
-**Q：审批和沙箱怎么配合？**
+**Q：审批与沙箱如何配合？**
 A：审批决定是否允许某次操作（含作用域与完整参数 HMAC 绑定），沙箱限定操作能触达的范围（路径、环境变量、Seatbelt）。沙箱不可用时直接拒绝，不降级。
 
 **Q：如何保证 SQLite 数据的兼容与可迁移？**
