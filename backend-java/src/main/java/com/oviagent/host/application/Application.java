@@ -836,6 +836,29 @@ public class Application implements SkillHost, ToolExecutor.Services {
         String cid = requiredStr(params, "conversation_id");
         requireConversation(cid);
         try {
+            // 先停止并等待该会话的运行中 Run，避免删除后执行循环仍往已消失的会话写消息。
+            for (Map.Entry<String, CompletableFuture<Map<String, Object>>> entry : new ArrayList<>(running.entrySet())) {
+                CompletableFuture<Map<String, Object>> future = entry.getValue();
+                if (future == null || future.isDone()) continue;
+                Row run = db.fetchOne("SELECT conversation_id FROM runs WHERE id=?", entry.getKey());
+                if (run != null && cid.equals(run.str("conversation_id"))) {
+                    future.cancel(true);
+                    try {
+                        future.get(5, TimeUnit.SECONDS);
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+            // 尚未开始执行的 pending Run 不再启动，直接标记取消，避免恢复后因会话已删除而失败。
+            db.execute("UPDATE runs SET status='cancelled',stop_reason='conversation_deleted',updated_at=?,completed_at=? "
+                    + "WHERE conversation_id=? AND status='pending'", Util.now(), Util.now(), cid);
+            db.execute("UPDATE runs SET conversation_id=NULL WHERE conversation_id=?", cid);
+            db.execute("UPDATE tasks SET data_json=json_set(data_json,'$.owner_conversation_id',NULL),updated_at=? "
+                    + "WHERE json_extract(data_json,'$.owner_conversation_id')=?", Util.now(), cid);
+            db.execute("DELETE FROM kv WHERE key=?", "conversation_summary:" + cid);
+            db.execute("DELETE FROM permission_rules WHERE scope='conversation' AND scope_id=?", cid);
+            db.execute("UPDATE automations SET data_json=json_set(data_json,'$.conversation_id',NULL),updated_at=? "
+                    + "WHERE json_extract(data_json,'$.conversation_id')=?", Util.now(), cid);
             db.execute("DELETE FROM conversations WHERE id=?", cid);
         } catch (SQLException e) {
             throw new IllegalStateException(e);
@@ -1737,6 +1760,9 @@ public class Application implements SkillHost, ToolExecutor.Services {
         Map<String, Object> old = Json.toMap(runGet(params).get("run"));
         if (!List.of("failed", "cancelled", "interrupted").contains(String.valueOf(old.get("status")))) {
             throw new RpcFault(-32001, "Run is not recoverable");
+        }
+        if (old.get("conversation_id") == null) {
+            throw new RpcFault(-32001, "Run conversation was deleted; recovery is unavailable");
         }
         Map<String, Object> checkpoint = checkpoints.get(String.valueOf(old.get("id")));
         if (checkpoint == null) throw new RpcFault(-32001, "Run has no recoverable checkpoint");

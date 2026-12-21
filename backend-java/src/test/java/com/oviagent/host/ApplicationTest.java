@@ -130,6 +130,34 @@ class ApplicationTest {
     }
 
     @Test
+    void conversationDeleteDetachesRunsAndRelatedState() throws Exception {
+        Map<String, Object> conversation = Json.toMap(rpcMap("conversation.create", m("title", "Detach")).get("conversation"));
+        String cid = String.valueOf(conversation.get("id"));
+        rpcMap("conversation.send", m("conversation_id", cid, "content", "hello", "mode", "normal"));
+        // 插入一条带检查点的 Run 和一条会话级权限规则，验证删除后断开引用且保留审计数据。
+        String rid = "run-detach";
+        String stamp = Util.now();
+        app.db().execute("INSERT INTO runs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                rid, cid, "completed", "hello", stamp, stamp, stamp, stamp, null, "completed", null, null, null, null, null, "normal");
+        app.db().execute("INSERT INTO checkpoints VALUES(?,?,?,?,?,?)", rid, cid, 1, Json.dumps(m("next_step", 2)), stamp, stamp);
+        app.db().execute("INSERT INTO permission_rules(id,tool_name,effect,scope,scope_id,matcher_json,description,created_at) VALUES(?,?,?,?,?,?,?,?)",
+                "rule-1", "shell", "allow", "conversation", cid, "{}", "test", stamp);
+        Map<String, Object> autom = Json.toMap(rpcMap("automation.create", m("title", "Auto", "prompt", "p", "kind", "interval",
+                "interval_seconds", 3600, "timezone", "UTC", "conversation_id", cid)).get("automation"));
+        rpcMap("conversation.delete", m("conversation_id", cid));
+        assertThrows(RpcFault.class, () -> rpc("conversation.get", m("conversation_id", cid)));
+        Map<String, Object> detached = Json.toMap(rpcMap("run.get", m("run_id", rid)).get("run"));
+        assertNull(detached.get("conversation_id"));
+        assertNull(Json.toMap(rpcMap("automation.get", m("automation_id", autom.get("id"))).get("automation")).get("conversation_id"));
+        assertEquals(0, ((List<?>) app.db().fetchAll("SELECT 1 FROM permission_rules WHERE scope='conversation' AND scope_id=?", cid)).size());
+        assertNotNull(app.db().fetchOne("SELECT 1 FROM checkpoints WHERE run_id=?", rid));
+        RpcFault recoverError = assertThrows(RpcFault.class, () -> rpc("run.recover", m("run_id", rid)));
+        assertEquals(-32001, recoverError.code());
+        Map<String, Object> trace = rpcMap("trace.get", m("run_id", rid));
+        assertNull(Json.toMap(trace.get("trace")).get("conversation_id"));
+    }
+
+    @Test
     void traceReportsEachModelCallOnceAndKeepsAuxiliaryUsage() throws Exception {
         String cid = String.valueOf(Json.toMap(rpcMap("conversation.create", new LinkedHashMap<>()).get("conversation")).get("id"));
         String rid = "run-trace";
