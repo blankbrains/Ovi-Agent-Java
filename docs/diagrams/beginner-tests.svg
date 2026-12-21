@@ -26,7 +26,7 @@
 <text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
 <circle cx="497.4" cy="30" r="5" fill="#D64550"/>
 <text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
-<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">测试地图 · 66 个 JUnit 用例分布</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">测试地图 · 67 个 JUnit 用例分布</text>
 <linearGradient id="g104" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
 <rect x="28" y="56" width="760" height="266" rx="24" fill="url(#g104)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
 <rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
@@ -53,7 +53,7 @@
 <rect x="816" y="56" width="656" height="266" rx="24" fill="url(#g105)" stroke="#B4E5D0" stroke-width="1.6" filter="url(#shadowBox)"/>
 <rect x="832" y="70" width="26" height="26" rx="9" fill="#0E9F6E"/>
 <text x="845" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
-<text x="866" y="86" font-size="14.5" font-weight="700" fill="#0E9F6E">RPC 与端到端（ApplicationTest 21 个）</text>
+<text x="866" y="86" font-size="14.5" font-weight="700" fill="#0E9F6E">RPC 与端到端（ApplicationTest 22 个）</text>
 <text x="866" y="102" font-size="11.5" fill="#7C8BA1">70 个方法契约、审批流、恢复、自动化、用量</text>
 <rect x="836" y="114" width="616" height="42" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="845" y="125" width="4.5" height="20" rx="2.25" fill="#0E9F6E"/>
@@ -116,5 +116,5 @@
 <rect x="845" y="569" width="4.5" height="20" rx="2.25" fill="#C97A0A"/>
 <text x="859" y="583.8" font-size="13.2" font-weight="700" fill="#1F2937">新增回归</text>
 <text x="1439" y="583.8" font-size="10.6" fill="#64748B" text-anchor="end">emptyToolOutputIsSentAsEmptyStringNotJsonNull</text>
-<text x="760" y="646" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">运行：cd backend-java &amp;&amp; mvn -B test（66 passed）；每修一个 bug 都先补一个会失败的测试，再修到通过</text>
+<text x="760" y="646" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">运行：cd backend-java &amp;&amp; mvn -B test（67 passed）；每修一个 bug 都先补一个会失败的测试，再修到通过</text>
 </svg>

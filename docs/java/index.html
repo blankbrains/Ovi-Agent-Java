@@ -277,7 +277,7 @@ tbody tr:last-child td{border-bottom:0}
 <li><a href="#十六代码阅读顺序">十六、代码阅读顺序</a><ul>
 <li><a href="#1-推荐阅读路线">1. 推荐阅读路线</a></li>
 <li><a href="#2-目录职责">2. 目录职责</a></li>
-<li><a href="#3-测试地图66-个用例分布">3. 测试地图：66 个用例分布</a></li>
+<li><a href="#3-测试地图67-个用例分布">3. 测试地图：67 个用例分布</a></li>
 </ul>
 </li>
 <li><a href="#十七项目面经">十七、项目面经</a></li>
@@ -441,7 +441,7 @@ tbody tr:last-child td{border-bottom:0}
 </tr>
 <tr>
 <td>测试</td>
-<td>JUnit 5 + Spring Boot Test（66 passed）</td>
+<td>JUnit 5 + Spring Boot Test（67 passed）</td>
 <td>行为不变量逐条断言，见第十七节</td>
 </tr>
 <tr>
@@ -524,7 +524,7 @@ tbody tr:last-child td{border-bottom:0}
 <ol>
 <li><strong>契约先行</strong>：先冻结对外契约——70 个 RPC 方法（名称/参数/返回 JSON 结构）、4 个 HTTP/WS 端点、SQLite schema v6（21 张表 + FTS5 + 触发器）、<code>OVI_AGENT_*</code> 环境变量、行为不变量（预算三级、压缩闸门、审批 HMAC、沙箱、检查点恢复、自动化幂等、候选审核、RSI 门槛）。</li>
 <li><strong>清晰分层</strong>：<code>database/</code>（持久化）→ <code>core/</code>（策略与服务）→ <code>agent/</code>（模型与工具边界）→ <code>skill/</code>（自进化）→ <code>application/Application</code>（编排与 70 个 RPC）→ <code>server/</code>（传输）；<code>com.oviagent.host</code> 下 46 个主类各司其职。</li>
-<li><strong>行为测试</strong>：<code>backend-java/src/test/java</code> 的 7 个测试类逐条断言不变量（<code>CoreRuntimeTest</code>、<code>ApplicationTest</code>、<code>SkillAnalysisTest</code>、<code>SkillRsiTest</code>、<code>SkeletonTest</code>、<code>DatabaseTest</code>、<code>WebBundleTest</code>），共 66 个用例。</li>
+<li><strong>行为测试</strong>：<code>backend-java/src/test/java</code> 的 7 个测试类逐条断言不变量（<code>CoreRuntimeTest</code>、<code>ApplicationTest</code>、<code>SkillAnalysisTest</code>、<code>SkillRsiTest</code>、<code>SkeletonTest</code>、<code>DatabaseTest</code>、<code>WebBundleTest</code>），共 67 个用例。</li>
 <li><strong>可部署</strong>：本地只保留代码与文档，构建/测试/运行在 Linux 服务器 Docker 内完成（<code>maven:3.9-eclipse-temurin-17</code> 构建、<code>eclipse-temurin:17-jre-jammy</code> 运行）；容器内数据目录 <code>/var/lib/ovi-agent/</code>，端口 <code>8765</code>。</li>
 <li><strong>模型接入可配置</strong>：支持任一 OpenAI Chat Completions 兼容网关与 Anthropic Messages；主模型与反思/维护/摘要/技能学习四类辅助角色可分别指定 provider 与模型，凭据只存系统密钥链或环境变量。</li>
 </ol>
@@ -623,7 +623,7 @@ tbody tr:last-child td{border-bottom:0}
 <tr>
 <td>测试</td>
 <td>JUnit 5 + Spring Boot Test</td>
-<td>7 个测试类 66 个用例</td>
+<td>7 个测试类 67 个用例</td>
 </tr>
 <tr>
 <td>容器</td>
@@ -637,7 +637,7 @@ tbody tr:last-child td{border-bottom:0}
 <p class="caption">图：启动与配置：三步走、配置优先级与 8 个常用环境变量</p>
 <p><strong>第 1 步：安装依赖并运行测试</strong>（在服务器或 Docker 里，不在本机）</p>
 <pre><code class="language-bash">cd backend-java
-mvn -B test          # 66 个 JUnit 5 用例
+mvn -B test          # 67 个 JUnit 5 用例
 mvn -B package       # 产出 target/ovi-agent-host.jar（可执行 fat jar）
 </code></pre>
 <p><strong>第 2 步：配置模型</strong>（环境变量或桌面端设置页，二选一）</p>
@@ -2172,9 +2172,9 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 </tr>
 </tbody>
 </table>
-<h3 id="3-测试地图66-个用例分布">3. 测试地图：66 个用例分布</h3>
-<p><img alt="测试地图：66 个 JUnit 用例分布" src="../diagrams/beginner-tests.svg" /></p>
-<p class="caption">图：测试地图：核心不变量 27 个 + RPC 与端到端 21 个 + Skill/RSI 12 个 + Web/数据库/骨架 6 个（共 66 个 JUnit 用例）</p>
+<h3 id="3-测试地图67-个用例分布">3. 测试地图：67 个用例分布</h3>
+<p><img alt="测试地图：67 个 JUnit 用例分布" src="../diagrams/beginner-tests.svg" /></p>
+<p class="caption">图：测试地图：核心不变量 27 个 + RPC 与端到端 22 个 + Skill/RSI 12 个 + Web/数据库/骨架 6 个（共 67 个 JUnit 用例）</p>
 <h2 id="十七项目面经">十七、项目面经</h2>
 <blockquote>
 <p>以下问答基于本仓库代码与实测结果整理。</p>
@@ -2216,7 +2216,7 @@ A：schema 与触发器一次性建好（含 FTS5 trigram 与触发器），时�
 <p><strong>Q18：实现中容易出错的细节？</strong>
 A：① 持久规则 HMAC 与 RSI 指纹都依赖「键排序 + 固定 <code>", "</code> / <code>": "</code> 分隔」的规范化 JSON，Java 侧专门实现了 <code>SkillTrials.canonicalJson</code> 并写出测试 <code>fingerprintMatchesCanonicalJson</code> 固定结果；② 中文分词与正则：<code>\w</code> 在 Java 里不含汉字，<code>MemorySearch</code> 用 <code>[\w\u4e00-\u9fff]+</code>；③ sqlite-jdbc 的 <code>setAutoCommit(false)</code> 会隐式开事务导致 <code>BEGIN IMMEDIATE</code> 报错，改为 <code>autoCommit=true</code> + 显式 SQL 事务边界，并调整 <code>busy_timeout</code>；④ 超时与取消需要映射为 <code>InterruptedException</code> / <code>RpcFault</code>，并在各层检查中断标志，避免线程泄漏。</p>
 <p><strong>Q19：如何验证「行为不变量」？</strong>
-A：66 个 JUnit 用例逐条覆盖：预算三级（<code>CoreRuntimeTest.runBudgetWarnsFinalizesAndStops</code>）、压缩闸门（<code>contextCompactsOldRoundsAndPersistsSummary</code>、<code>stepContextCompactsGrowingToolHistory</code>）、审批 HMAC（<code>permissionRules*</code> 三个用例）、沙箱越界（<code>sandboxConfinesPathsAndEnvironment</code>）、检查点恢复（<code>checkpointCanBeClonedForRecovery</code>、<code>recoveredRunBudgetIncludesInheritedUsageWithoutDoubleCounting</code>）、自动化幂等（<code>ApplicationTest.automationLifecycle</code> 等）、候选审核（<code>memory*</code>、<code>wiki*</code>、<code>skillLearningNeverAutoPromotes</code>）、RSI 门槛（<code>SkillAnalysisTest</code>、<code>SkillRsiTest</code>）、Web 静态资源与 Origin 校验（<code>WebBundleTest</code>）。</p>
+A：67 个 JUnit 用例逐条覆盖：预算三级（<code>CoreRuntimeTest.runBudgetWarnsFinalizesAndStops</code>）、压缩闸门（<code>contextCompactsOldRoundsAndPersistsSummary</code>、<code>stepContextCompactsGrowingToolHistory</code>）、审批 HMAC（<code>permissionRules*</code> 三个用例）、沙箱越界（<code>sandboxConfinesPathsAndEnvironment</code>）、检查点恢复（<code>checkpointCanBeClonedForRecovery</code>、<code>recoveredRunBudgetIncludesInheritedUsageWithoutDoubleCounting</code>）、自动化幂等（<code>ApplicationTest.automationLifecycle</code> 等）、候选审核（<code>memory*</code>、<code>wiki*</code>、<code>skillLearningNeverAutoPromotes</code>）、RSI 门槛（<code>SkillAnalysisTest</code>、<code>SkillRsiTest</code>）、Web 静态资源与 Origin 校验（<code>WebBundleTest</code>）。</p>
 <p><strong>Q20：这个项目有哪些可扩展点？</strong>
 A：新增工具或 MCP；新增记忆/Wiki 来源类型；扩展 RSI 执行引擎（fixture/runtime/docker）；新增模型协议；扩展审批策略与作用域；扩展桌面端视图；后续可加多 Agent 编排与任务图。</p>
 <h2 id="附录架构图索引">附录：架构图索引</h2>
@@ -2258,7 +2258,7 @@ A：新增工具或 MCP；新增记忆/Wiki 来源类型；扩展 RSI 执行引�
 </tr>
 <tr>
 <td><code>beginner-tests.svg</code></td>
-<td>66 个 JUnit 用例分布</td>
+<td>67 个 JUnit 用例分布</td>
 <td>16.3</td>
 </tr>
 </tbody>

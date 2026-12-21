@@ -177,7 +177,7 @@
 | 子进程 | `ProcessBuilder` + 流收集线程 | MCP/沙箱/电脑操作统一入口，超时强杀，环境变量白名单 |
 | 密钥 | macOS Keychain / Windows DPAPI | 凭据不落库，只保存引用；无系统密钥链时持久规则仅允许 `once` |
 | 默认数据目录 | `backend-java/.ovi-agent-java`（DB `ovi-agent-java.db`） | 路径与工作区自包含，可用 `OVI_AGENT_DATA_DIR` / `OVI_AGENT_WORKSPACE_DIR` 覆盖 |
-| 测试 | JUnit 5 + Spring Boot Test（66 passed） | 行为不变量逐条断言，见第十七节 |
+| 测试 | JUnit 5 + Spring Boot Test（67 passed） | 行为不变量逐条断言，见第十七节 |
 | 镜像 | 三阶段构建：`node:20` 前端 → `maven:3.9-eclipse-temurin-17` 打包 → `eclipse-temurin:17-jre-jammy` 运行 | 运行镜像内置 node（MCP stdio 子进程需要）、git、curl，非 root 用户 10001 |
 
 ## 二、前置知识（名词解释）
@@ -233,7 +233,7 @@
 
 1. **契约先行**：先冻结对外契约——70 个 RPC 方法（名称/参数/返回 JSON 结构）、4 个 HTTP/WS 端点、SQLite schema v6（21 张表 + FTS5 + 触发器）、`OVI_AGENT_*` 环境变量、行为不变量（预算三级、压缩闸门、审批 HMAC、沙箱、检查点恢复、自动化幂等、候选审核、RSI 门槛）。
 2. **清晰分层**：`database/`（持久化）→ `core/`（策略与服务）→ `agent/`（模型与工具边界）→ `skill/`（自进化）→ `application/Application`（编排与 70 个 RPC）→ `server/`（传输）；`com.oviagent.host` 下 46 个主类各司其职。
-3. **行为测试**：`backend-java/src/test/java` 的 7 个测试类逐条断言不变量（`CoreRuntimeTest`、`ApplicationTest`、`SkillAnalysisTest`、`SkillRsiTest`、`SkeletonTest`、`DatabaseTest`、`WebBundleTest`），共 66 个用例。
+3. **行为测试**：`backend-java/src/test/java` 的 7 个测试类逐条断言不变量（`CoreRuntimeTest`、`ApplicationTest`、`SkillAnalysisTest`、`SkillRsiTest`、`SkeletonTest`、`DatabaseTest`、`WebBundleTest`），共 67 个用例。
 4. **可部署**：本地只保留代码与文档，构建/测试/运行在 Linux 服务器 Docker 内完成（`maven:3.9-eclipse-temurin-17` 构建、`eclipse-temurin:17-jre-jammy` 运行）；容器内数据目录 `/var/lib/ovi-agent/`，端口 `8765`。
 5. **模型接入可配置**：支持任一 OpenAI Chat Completions 兼容网关与 Anthropic Messages；主模型与反思/维护/摘要/技能学习四类辅助角色可分别指定 provider 与模型，凭据只存系统密钥链或环境变量。
 
@@ -306,7 +306,7 @@
 | HTTP 客户端 | `java.net.http.HttpClient` | SSE 流式解析、重定向逐跳校验 |
 | 定时 | `com.cronutils:cron-utils:9.2.1` | Unix cron + IANA 时区 |
 | 前端 | Electron 33 + React 18 + Vite + Vitest | `desktop/`，通过 `ws://127.0.0.1:8765/rpc` 连接 |
-| 测试 | JUnit 5 + Spring Boot Test | 7 个测试类 66 个用例 |
+| 测试 | JUnit 5 + Spring Boot Test | 7 个测试类 67 个用例 |
 | 容器 | `maven:3.9-eclipse-temurin-17` 构建 → `eclipse-temurin:17-jre-jammy` 运行 | 三阶段构建，运行镜像含 node / git / curl |
 
 ### 5.2 从零启动：三步走
@@ -319,7 +319,7 @@
 
 ```bash
 cd backend-java
-mvn -B test          # 66 个 JUnit 5 用例
+mvn -B test          # 67 个 JUnit 5 用例
 mvn -B package       # 产出 target/ovi-agent-host.jar（可执行 fat jar）
 ```
 
@@ -1785,11 +1785,11 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 | `benchmark` | `Benchmark` / `BenchmarkWorker` | SWE-bench / FeatureBench 批量推理与容器 worker |
 | `util` | `Json` / `Util` | JSON 工具、时间戳与 ID |
 
-### 3. 测试地图：66 个用例分布
+### 3. 测试地图：67 个用例分布
 
-![测试地图：66 个 JUnit 用例分布](diagrams/beginner-tests.svg)
+![测试地图：67 个 JUnit 用例分布](diagrams/beginner-tests.svg)
 
-*图：测试地图：核心不变量 27 个 + RPC 与端到端 21 个 + Skill/RSI 12 个 + Web/数据库/骨架 6 个（共 66 个 JUnit 用例）*
+*图：测试地图：核心不变量 27 个 + RPC 与端到端 22 个 + Skill/RSI 12 个 + Web/数据库/骨架 6 个（共 67 个 JUnit 用例）*
 
 ## 十七、项目面经
 
@@ -1850,7 +1850,7 @@ A：schema 与触发器一次性建好（含 FTS5 trigram 与触发器），时�
 A：① 持久规则 HMAC 与 RSI 指纹都依赖「键排序 + 固定 `", "` / `": "` 分隔」的规范化 JSON，Java 侧专门实现了 `SkillTrials.canonicalJson` 并写出测试 `fingerprintMatchesCanonicalJson` 固定结果；② 中文分词与正则：`\w` 在 Java 里不含汉字，`MemorySearch` 用 `[\w\u4e00-\u9fff]+`；③ sqlite-jdbc 的 `setAutoCommit(false)` 会隐式开事务导致 `BEGIN IMMEDIATE` 报错，改为 `autoCommit=true` + 显式 SQL 事务边界，并调整 `busy_timeout`；④ 超时与取消需要映射为 `InterruptedException` / `RpcFault`，并在各层检查中断标志，避免线程泄漏。
 
 **Q19：如何验证「行为不变量」？**
-A：66 个 JUnit 用例逐条覆盖：预算三级（`CoreRuntimeTest.runBudgetWarnsFinalizesAndStops`）、压缩闸门（`contextCompactsOldRoundsAndPersistsSummary`、`stepContextCompactsGrowingToolHistory`）、审批 HMAC（`permissionRules*` 三个用例）、沙箱越界（`sandboxConfinesPathsAndEnvironment`）、检查点恢复（`checkpointCanBeClonedForRecovery`、`recoveredRunBudgetIncludesInheritedUsageWithoutDoubleCounting`）、自动化幂等（`ApplicationTest.automationLifecycle` 等）、候选审核（`memory*`、`wiki*`、`skillLearningNeverAutoPromotes`）、RSI 门槛（`SkillAnalysisTest`、`SkillRsiTest`）、Web 静态资源与 Origin 校验（`WebBundleTest`）。
+A：67 个 JUnit 用例逐条覆盖：预算三级（`CoreRuntimeTest.runBudgetWarnsFinalizesAndStops`）、压缩闸门（`contextCompactsOldRoundsAndPersistsSummary`、`stepContextCompactsGrowingToolHistory`）、审批 HMAC（`permissionRules*` 三个用例）、沙箱越界（`sandboxConfinesPathsAndEnvironment`）、检查点恢复（`checkpointCanBeClonedForRecovery`、`recoveredRunBudgetIncludesInheritedUsageWithoutDoubleCounting`）、自动化幂等（`ApplicationTest.automationLifecycle` 等）、候选审核（`memory*`、`wiki*`、`skillLearningNeverAutoPromotes`）、RSI 门槛（`SkillAnalysisTest`、`SkillRsiTest`）、Web 静态资源与 Origin 校验（`WebBundleTest`）。
 
 **Q20：这个项目有哪些可扩展点？**
 A：新增工具或 MCP；新增记忆/Wiki 来源类型；扩展 RSI 执行引擎（fixture/runtime/docker）；新增模型协议；扩展审批策略与作用域；扩展桌面端视图；后续可加多 Agent 编排与任务图。
@@ -1868,7 +1868,7 @@ A：新增工具或 MCP；新增记忆/Wiki 来源类型；扩展 RSI 执行引�
 | `beginner-flow.svg` | 首次对话：前端/Host 双侧流程、返回字段、三种协议 | 7.1、八.1 |
 | `beginner-tables.svg` | SQLite 21 张表分组 | 6.1 |
 | `beginner-rpc.svg` | 70 个 RPC 方法 12 组 | 6.2 |
-| `beginner-tests.svg` | 66 个 JUnit 用例分布 | 16.3 |
+| `beginner-tests.svg` | 67 个 JUnit 用例分布 | 16.3 |
 
 ### 模块架构图（24 张）
 
