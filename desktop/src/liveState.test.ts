@@ -30,6 +30,34 @@ describe('live run state',()=>{
   })
 })
 
+describe('live run tool and budget tracking',()=>{
+  it('matches tool results to the right call by id and records failures',()=>{
+    let state=reduceAgentEvent(null,{run_id:'run',type:'tool_call',tool_call:{id:'c1',name:'read_file'}})
+    state=reduceAgentEvent(state,{run_id:'run',type:'tool_call',tool_call:{id:'c2',name:'read_file'}})
+    state=reduceAgentEvent(state,{run_id:'run',type:'tool_result',tool_result:{tool_call_id:'c2',success:false,error:'boom'}})
+    expect(state!.toolActivity).toEqual([
+      {id:'c1',name:'read_file',status:'running'},
+      {id:'c2',name:'read_file',status:'failed',summary:'boom'},
+    ])
+  })
+
+  it('tracks budget notices and isolates events from other runs',()=>{
+    const state=reduceAgentEvent(null,{run_id:'run',type:'run_budget_warning'})
+    expect(state).toMatchObject({budgetStatus:'warning',status:'running'})
+    // 另一个 Run 的事件会开启独立缓冲区，不污染当前 Run 的预算状态。
+    const other=reduceAgentEvent(state,{run_id:'other',type:'assistant_delta',delta:'x'})
+    expect(other).toMatchObject({runId:'other',content:'x'})
+    expect(other!.budgetStatus).toBeUndefined()
+  })
+
+  it('keeps the latest tool result summary truncated to 160 chars',()=>{
+    const long='x'.repeat(300)
+    let state=reduceAgentEvent(null,{run_id:'run',type:'tool_call',tool_call:{id:'c1',name:'shell'}})
+    state=reduceAgentEvent(state,{run_id:'run',type:'tool_result',tool_result:{tool_call_id:'c1',success:true,output:long}})
+    expect(state!.toolActivity[0].summary).toHaveLength(160)
+  })
+})
+
 describe('desktop approval queue',()=>{
   it('keeps only unique desktop-scoped approvals',()=>{
     const computer=approval('a')

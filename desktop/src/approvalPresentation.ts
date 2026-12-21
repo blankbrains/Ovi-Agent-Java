@@ -23,7 +23,7 @@ const scopeLabels: Record<PermissionScope, string> = {
 
 // 将工具名和目标整理成人能直接核对的审批标题。
 export function approvalTitle(approval: Pick<Approval, 'tool_name'|'arguments'>): string {
-  const base = toolLabels[approval.tool_name] || approval.tool_name.replaceAll('_', ' ')
+  const base = toolLabels[approval.tool_name] || approval.tool_name.replaceAll('_', ' ').replace(/\s+/g, ' ').trim()
   const target = approval.arguments.path || approval.arguments.command || approval.arguments.app || approval.arguments.host || approval.arguments.url_origin || approval.arguments.url
   return target ? `${base}：${String(target)}` : base
 }

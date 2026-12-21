@@ -12,4 +12,11 @@ describe('event cache invalidation',()=>{
     expect(queryKeysForAgentEvent('task_updated')).toEqual(['tasks','trace'])
     expect(queryKeysForAgentEvent('agent_completed')).toContain('runs')
   })
+  it('routes background, approval and unknown events to the right queries',()=>{
+    expect(queryKeysForAgentEvent('post_run_completed')).toEqual(['trace','memory','extensions'])
+    expect(queryKeysForAgentEvent('auxiliary_model_completed')).toEqual(['trace','memory','extensions'])
+    expect(queryKeysForAgentEvent('approval_resolved')).toEqual(['approvals','trace'])
+    expect(queryKeysForAgentEvent('context_prepared')).toEqual(['trace'])
+    expect(queryKeysForAgentEvent('mystery_event')).toEqual(['trace'])
+  })
 })

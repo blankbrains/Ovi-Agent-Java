@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activityEntries, contextSteps, eventCategory } from './runInsights'
+import { activityEntries, contextSteps, eventCategory, eventTitle, formatDuration, formatTokens, roleLabel, traceStep } from './runInsights'
 import type { TraceEvent } from './types'
 
 function event(type:string, step:number, extra:Partial<TraceEvent>={}):TraceEvent {
@@ -15,6 +15,21 @@ describe('run detail presentation',()=>{
     expect(snapshots.map(item=>item.step)).toEqual([1,2])
     expect(snapshots[0].context.original_estimated_tokens).toBe(600)
     expect(snapshots[1].context.breakdown.tool_results).toBe(20)
+  })
+
+  it('formats tokens, durations and auxiliary roles defensively',()=>{
+    expect(formatTokens(1234)).toBe('1,234')
+    expect(formatTokens(null)).toBe('未提供')
+    expect(formatTokens(undefined)).toBe('未提供')
+    expect(formatDuration(800)).toBe('800 ms')
+    expect(formatDuration(1500)).toBe('1.5 s')
+    expect(formatDuration(null)).toBe('未知')
+    expect(roleLabel('memory_reflection')).toBe('记忆反思')
+    expect(roleLabel('unknown_role')).toBe('辅助模型')
+    expect(traceStep(event('assistant_message',3))).toBe(3)
+    expect(traceStep(event('agent_started',0))).toBe(0)
+    expect(eventTitle(event('agent_completed',1))).toBe('运行完成')
+    expect(eventTitle(event('custom_event',1))).toBe('custom event')
   })
 
   it('turns tool outcomes and budget events into readable activity',()=>{
