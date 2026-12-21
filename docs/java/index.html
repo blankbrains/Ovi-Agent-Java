@@ -760,7 +760,7 @@ java -jar backend-java/target/ovi-agent-host.jar chat             # CLI 对话
 <tr>
 <td><code>OVI_AGENT_ALLOWED_ORIGINS</code></td>
 <td><code>http://localhost:8765,http://127.0.0.1:8765</code></td>
-<td>启用 web_dir 时 <code>/rpc</code> 的 Origin 白名单</td>
+<td>启用 web_dir 时 <code>/rpc</code> 的 Origin 白名单；HTTP Host 白名单也由此推导（对外访问时加入实际地址）</td>
 </tr>
 <tr>
 <td><code>OVI_AGENT_COMPUTER_ENABLED</code></td>

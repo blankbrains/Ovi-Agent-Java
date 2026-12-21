@@ -378,7 +378,7 @@ java -jar backend-java/target/ovi-agent-host.jar chat             # CLI 对话
 | `OVI_AGENT_WORKSPACE_DIR` | `backend-java/workspace` | 工作区（Agent 唯一可读写范围） |
 | `OVI_AGENT_USER_SKILLS_DIR` | `~/.ovi-agent/skills` | 用户级 Skill 目录 |
 | `OVI_AGENT_WEB_DIR` | 空 | 内置前端静态目录（Docker 镜像设为 `/app/web`） |
-| `OVI_AGENT_ALLOWED_ORIGINS` | `http://localhost:8765,http://127.0.0.1:8765` | 启用 web_dir 时 `/rpc` 的 Origin 白名单 |
+| `OVI_AGENT_ALLOWED_ORIGINS` | `http://localhost:8765,http://127.0.0.1:8765` | 启用 web_dir 时 `/rpc` 的 Origin 白名单；HTTP Host 白名单也由此推导（对外访问时加入实际地址） |
 | `OVI_AGENT_COMPUTER_ENABLED` | `false` | 是否启用电脑操作（需要 Swift helper） |
 | `OVI_AGENT_BENCHMARK_CONTAINER` | `false` | 基准容器模式（锁定工具集、放宽沙箱） |
 | `OVI_AGENT_MAX_STEPS` | `12` | 单次 Run 最大步数 |
