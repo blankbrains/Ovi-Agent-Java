@@ -21,18 +21,20 @@ function PreferencesView() {
   const info = useQuery({ queryKey: ['system'], queryFn: () => rpc.call<any>('system.info') })
   const settings = useQuery({ queryKey: ['model-settings'], queryFn: () => rpc.call<any>('model_settings.get') })
   const extensions = useQuery({ queryKey: ['extensions'], queryFn: () => rpc.call<any>('extension.list') })
-  const [provider, setProvider] = useState('openai')
-  const current = useMemo(() => settings.data?.providers?.find((p: any) => p.provider === provider), [settings.data, provider])
+  const [provider, setProvider] = useState('')
+  // 未手动切换时跟随 Host 返回的默认提供商，避免默认落在未配置的 OpenAI 上。
+  const activeProvider = provider || settings.data?.default_provider || settings.data?.providers?.[0]?.provider || 'openai'
+  const current = useMemo(() => settings.data?.providers?.find((p: any) => p.provider === activeProvider), [settings.data, activeProvider])
   const [draft, setDraft] = useState<any>({})
   const [roles, setRoles] = useState<any>({})
   useEffect(() => { if (current) setDraft({ ...current, api_key: '' }) }, [current])
   useEffect(() => { if (settings.data) setRoles({ reflection: settings.data.reflection, maintenance: settings.data.maintenance, summary: settings.data.summary, skill_learning: settings.data.skill_learning }) }, [settings.data])
 
-  const input = () => ({ provider, model: draft.model, base_url: draft.base_url || null, api_style: draft.api_style, api_key: draft.api_key || undefined })
+  const input = () => ({ provider: activeProvider, model: draft.model, base_url: draft.base_url || null, api_style: draft.api_style, api_key: draft.api_key || undefined })
   const save = useMutation({
     mutationFn: () => rpc.call('model_settings.update', {
-      default_provider: provider,
-      providers: settings.data.providers.map((p: any) => p.provider === provider ? input() : ({ provider: p.provider, model: p.model, base_url: p.base_url, api_style: p.api_style })),
+      default_provider: activeProvider,
+      providers: settings.data.providers.map((p: any) => p.provider === activeProvider ? input() : ({ provider: p.provider, model: p.model, base_url: p.base_url, api_style: p.api_style })),
       reflection: roles.reflection, maintenance: roles.maintenance, summary: roles.summary, skill_learning: roles.skill_learning,
     }),
     onSuccess: () => settings.refetch(),
@@ -49,7 +51,7 @@ function PreferencesView() {
         <dt>工作区沙箱</dt><dd>{info.data?.execution_capabilities?.workspace_sandbox==='unavailable'?'不可用：Shell 与默认 MCP 将拒绝启动':info.data?.execution_capabilities?.workspace_sandbox||'未知'}</dd>
       </dl>{info.data?.legacy_permission_rules_needing_review>0&&<p className="field-note">有 {info.data.legacy_permission_rules_needing_review} 条旧授权规则已停用；再次执行相应操作时需要重新审批。</p>}{settings.data?.restart_required&&<div className="restart-panel"><p>扩展配置已改变，需要重启 Host 内部服务才能生效。</p><button disabled={!settings.data?.can_restart||restart.isPending} onClick={()=>restart.mutate()}><RotateCcw size={14}/>{restart.isPending?'重启中':'安全重启服务'}</button>{!settings.data?.can_restart&&<small>有运行中的任务，完成或中断后才能重启。</small>}</div>}{restart.error&&<p className="form-error">{String(restart.error)}</p>}</section>
       <section className="settings-section"><h2>模型</h2>
-        <div className="provider-tabs">{settings.data?.providers.map((p: any) => <button className={provider === p.provider ? 'active' : ''} key={p.provider} onClick={() => setProvider(p.provider)}>{p.label}</button>)}</div>
+        <div className="provider-tabs">{settings.data?.providers.map((p: any) => <button className={activeProvider === p.provider ? 'active' : ''} key={p.provider} onClick={() => setProvider(p.provider)}>{p.label}{p.configured ? '' : ' · 未配置'}</button>)}</div>
         {current && <div className="form-grid">
           <label>模型<input value={draft.model || ''} onChange={e => setDraft({ ...draft, model: e.target.value })}/></label>
           <label>Base URL<input value={draft.base_url || ''} onChange={e => setDraft({ ...draft, base_url: e.target.value })}/></label>
