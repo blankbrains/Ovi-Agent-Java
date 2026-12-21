@@ -26,7 +26,7 @@
 <text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
 <circle cx="497.4" cy="30" r="5" fill="#D64550"/>
 <text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
-<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">测试地图 · 66 个 JUnit 用例都在测什么</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">测试地图 · 66 个 JUnit 用例分布</text>
 <linearGradient id="g104" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
 <rect x="28" y="56" width="760" height="266" rx="24" fill="url(#g104)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
 <rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>

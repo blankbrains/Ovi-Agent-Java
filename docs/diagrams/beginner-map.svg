@@ -26,17 +26,17 @@
 <text x="417.4" y="34" font-size="12" fill="#5B6B82">存储与状态</text>
 <circle cx="497.4" cy="30" r="5" fill="#D64550"/>
 <text x="507.4" y="34" font-size="12" fill="#5B6B82">外部与评测</text>
-<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">新手导览 · 系统全景与最小词汇表</text>
+<text x="1492" y="30" font-size="12" fill="#94A3B8" text-anchor="end">系统导览 · 组件、请求生命周期与核心词汇</text>
 <linearGradient id="g78" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#F7FBFF"/><stop offset="1" stop-color="#EAF3FF"/></linearGradient>
 <rect x="28" y="56" width="1444" height="158" rx="24" fill="url(#g78)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
 <rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
 <text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
-<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">先记住这张图：用户说一句话，系统里发生了什么</text>
-<text x="78" y="102" font-size="11.5" fill="#7C8BA1">从左到右、从上到下，就是一次请求的生命周期</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">一次请求的完整生命周期</text>
+<text x="78" y="102" font-size="11.5" fill="#7C8BA1">从左到右为一次请求的处理顺序</text>
 <rect x="48.0" y="114" width="264.8" height="84" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57.0" y="125" width="4.5" height="62" rx="2.25" fill="#2563EB"/>
 <text x="71.0" y="137.0" font-size="13.5" font-weight="700" fill="#1F2937">① 用户输入</text>
-<text x="71.0" y="154.5" font-size="10.8" fill="#64748B">在桌面端输入一句话</text>
+<text x="71.0" y="154.5" font-size="10.8" fill="#64748B">在桌面端输入消息</text>
 <text x="71.0" y="169.3" font-size="10.8" fill="#64748B">（对话页输入框）</text>
 <line x1="312.8" y1="156" x2="328.8" y2="156" stroke="#8FA3BF" stroke-width="1.8" marker-end="url(#arrowHead)"/>
 <rect x="332.8" y="114" width="264.8" height="84" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
@@ -72,7 +72,7 @@
 <rect x="48" y="300" width="660" height="60" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="311" width="4.5" height="38" rx="2.25" fill="#0E9F6E"/>
 <text x="71" y="323.0" font-size="13.2" font-weight="700" fill="#1F2937">桌面端 desktop/</text>
-<text x="71" y="340.2" font-size="10.6" fill="#64748B">Electron + React：你看到的界面，只负责展示和发请求</text>
+<text x="71" y="340.2" font-size="10.6" fill="#64748B">Electron + React：界面层，负责展示与发起请求</text>
 <rect x="48" y="370" width="660" height="60" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="381" width="4.5" height="38" rx="2.25" fill="#0E9F6E"/>
 <text x="71" y="393.0" font-size="13.2" font-weight="700" fill="#1F2937">Host backend-java/</text>
@@ -89,8 +89,8 @@
 <rect x="756" y="242" width="716" height="349" rx="24" fill="url(#g80)" stroke="#F5D9AE" stroke-width="1.6" filter="url(#shadowBox)"/>
 <rect x="772" y="256" width="26" height="26" rx="9" fill="#C97A0A"/>
 <text x="785" y="273.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
-<text x="806" y="272" font-size="14.5" font-weight="700" fill="#C97A0A">最容易混淆的 8 个词（先记住一句话版本）</text>
-<text x="806" y="288" font-size="11.5" fill="#7C8BA1">后面每一章都会展开讲</text>
+<text x="806" y="272" font-size="14.5" font-weight="700" fill="#C97A0A">8 个核心名词</text>
+<text x="806" y="288" font-size="11.5" fill="#7C8BA1">后续章节逐一展开</text>
 <rect x="776" y="300" width="676" height="30" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="311" width="4.5" height="10" rx="2.25" fill="#C97A0A"/>
 <text x="799" y="319.5" font-size="12.4" font-weight="700" fill="#1F2937">Run</text>
@@ -98,7 +98,7 @@
 <rect x="776" y="335" width="676" height="30" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="346" width="4.5" height="10" rx="2.25" fill="#C97A0A"/>
 <text x="799" y="354.5" font-size="12.4" font-weight="700" fill="#1F2937">Tool Call</text>
-<text x="1439" y="354.5" font-size="10.0" fill="#64748B" text-anchor="end">模型说「我要调用 list_files」，Host 决定能不能执行</text>
+<text x="1439" y="354.5" font-size="10.0" fill="#64748B" text-anchor="end">模型提议调用 list_files，Host 决定是否执行</text>
 <rect x="776" y="370" width="676" height="30" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="381" width="4.5" height="10" rx="2.25" fill="#C97A0A"/>
 <text x="799" y="389.5" font-size="12.4" font-weight="700" fill="#1F2937">Checkpoint</text>
@@ -106,7 +106,7 @@
 <rect x="776" y="405" width="676" height="30" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="416" width="4.5" height="10" rx="2.25" fill="#C97A0A"/>
 <text x="799" y="424.5" font-size="12.4" font-weight="700" fill="#1F2937">Approval</text>
-<text x="1439" y="424.5" font-size="10.0" fill="#64748B" text-anchor="end">敏感操作（写文件、执行命令）执行前要你点「允许」</text>
+<text x="1439" y="424.5" font-size="10.0" fill="#64748B" text-anchor="end">敏感操作（写文件、执行命令）执行前需人工确认</text>
 <rect x="776" y="440" width="676" height="30" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="451" width="4.5" height="10" rx="2.25" fill="#C97A0A"/>
 <text x="799" y="459.5" font-size="12.4" font-weight="700" fill="#1F2937">Context / 上下文</text>
@@ -114,15 +114,15 @@
 <rect x="776" y="475" width="676" height="30" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="486" width="4.5" height="10" rx="2.25" fill="#C97A0A"/>
 <text x="799" y="494.5" font-size="12.4" font-weight="700" fill="#1F2937">Memory / 记忆</text>
-<text x="1439" y="494.5" font-size="10.0" fill="#64748B" text-anchor="end">跨会话保存、经你审核后才会被用到的长期事实</text>
+<text x="1439" y="494.5" font-size="10.0" fill="#64748B" text-anchor="end">跨会话保存、经人工审核后才会使用的长期事实</text>
 <rect x="776" y="510" width="676" height="30" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="521" width="4.5" height="10" rx="2.25" fill="#C97A0A"/>
 <text x="799" y="529.5" font-size="12.4" font-weight="700" fill="#1F2937">MCP</text>
-<text x="1439" y="529.5" font-size="10.0" fill="#64748B" text-anchor="end">一种标准协议，让外部工具服务接入（像给 Agent 装插件）</text>
+<text x="1439" y="529.5" font-size="10.0" fill="#64748B" text-anchor="end">让外部工具服务以子进程方式接入的标准协议</text>
 <rect x="776" y="545" width="676" height="30" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="785" y="556" width="4.5" height="10" rx="2.25" fill="#C97A0A"/>
 <text x="799" y="564.5" font-size="12.4" font-weight="700" fill="#1F2937">RSI</text>
 <text x="1439" y="564.5" font-size="10.0" fill="#64748B" text-anchor="end">让 Skill 通过 A/B 评测自动改进的机制，但发布必须人审</text>
-<text x="760" y="623" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">记住一句话：模型只负责「提议」，Host 负责「决策与执行」——所有权限、预算、沙箱都在 Host 侧</text>
+<text x="760" y="623" font-size="12.5" fill="#64748B" text-anchor="middle" font-weight="400">模型负责提议，Host 负责决策与执行：权限、预算与沙箱都在 Host 侧</text>
 <text x="760" y="649" font-size="12" fill="#94A3B8" text-anchor="middle" font-weight="400">本文档所有图都是同一套配色：蓝=桌面端/入口 · 绿=Host 编排 · 紫=执行内核 · 橙=治理层 · 青=存储 · 红=外部资源</text>
 </svg>

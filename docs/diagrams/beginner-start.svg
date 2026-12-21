@@ -31,7 +31,7 @@
 <rect x="28" y="56" width="1444" height="170" rx="24" fill="url(#g81)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
 <rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
 <text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
-<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">本地启动三步走（新手照做即可）</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">本地启动三步走</text>
 <text x="78" y="102" font-size="11.5" fill="#7C8BA1">本机只保留代码和文档，构建/运行在服务器或 Docker 里做</text>
 <rect x="48.0" y="114" width="454.6666666666667" height="96" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57.0" y="125" width="4.5" height="74" rx="2.25" fill="#2563EB"/>
@@ -84,7 +84,7 @@
 <rect x="816" y="254" width="656" height="420" rx="24" fill="url(#g83)" stroke="#B4E5D0" stroke-width="1.6" filter="url(#shadowBox)"/>
 <rect x="832" y="268" width="26" height="26" rx="9" fill="#0E9F6E"/>
 <text x="845" y="285.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
-<text x="866" y="284" font-size="14.5" font-weight="700" fill="#0E9F6E">关键环境变量一览（最常用的 8 个）</text>
+<text x="866" y="284" font-size="14.5" font-weight="700" fill="#0E9F6E">关键环境变量（8 个常用项）</text>
 <text x="866" y="300" font-size="11.5" fill="#7C8BA1">完整清单见 application.yml</text>
 <rect x="836" y="312" width="616" height="38" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="845" y="323" width="4.5" height="16" rx="2.25" fill="#0E9F6E"/>

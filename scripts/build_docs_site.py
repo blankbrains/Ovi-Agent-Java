@@ -29,7 +29,7 @@ GUIDE = {
     "key": "java",
     "label": "项目文档",
     "source": DOCS / "java" / "PROJECT_GUIDE.md",
-    "desc": "面向新手的超详细项目指南：Spring Boot 3.5 + Java 17 + sqlite-jdbc 后端；Electron 桌面端；JSON-RPC 2.0 70 个方法；SQLite schema v6；审批/沙箱/记忆/Skill RSI；30 张架构图。",
+    "desc": "项目指南：Spring Boot 3.5 + Java 17 + sqlite-jdbc 后端；Electron 桌面端；JSON-RPC 2.0 70 个方法；SQLite schema v6；审批/沙箱/记忆/Skill RSI；30 张架构图。",
 }
 
 
@@ -249,7 +249,7 @@ def topbar(subtitle: str, active: str, prefix: str) -> str:
         f'  <nav class="nav">'
         f'<a class="{doc_cls}" href="{prefix}java/">项目文档</a>'
         f'<a href="{prefix}#architecture">架构图</a>'
-        f'<a target="_blank" rel="noopener" href="{REPO}">GitHub</a>'
+        f'<a href="{REPO}">GitHub</a>'
         f'</nav>\n'
         '</header>\n'
     )
@@ -279,8 +279,6 @@ def render_doc(guide: dict) -> str:
     # diagrams live one level up: diagrams/x.svg -> ../diagrams/x.svg
     body = body.replace('src="diagrams/', 'src="../diagrams/')
     body = body.replace('href="diagrams/', 'href="../diagrams/')
-    # external links open in a new tab
-    body = body.replace('href="https://github.com/', 'target="_blank" rel="noopener" href="https://github.com/')
 
     title = 'Ovi-Agent 项目文档'
     return f"""<!doctype html>
@@ -358,15 +356,15 @@ def render_landing() -> str:
     </div>
     <div class="cta">
       <a class="primary" href="java/">阅读项目文档 →</a>
-      <a target="_blank" rel="noopener" href="{REPO}">GitHub 仓库 ↗</a>
+      <a href="{REPO}">GitHub 仓库</a>
       <a href="#architecture">架构图</a>
     </div>
   </div>
   <div class="cards">{cards}</div>
   <div class="foot" id="architecture">
     <h3 style="color:#1f2937;font-size:17px;font-weight:800;margin:0 0 16px">架构图</h3>
-    <p style="margin:0 0 10px">30 张彩色分层架构图（含 6 张新手导览图），覆盖整体架构、Run 主循环、上下文压缩、审批、安全、记忆、RSI 与部署：<a href="java/#附录架构图索引">见文档附录</a>。</p>
-    <p>仓库：<a target="_blank" rel="noopener" href="{REPO}">blankbrains/Ovi-Agent-Java</a> ｜ 站点：<code>{SITE}</code></p>
+    <p style="margin:0 0 10px">30 张彩色分层架构图（含 6 张系统导览图），覆盖整体架构、Run 主循环、上下文压缩、审批、安全、记忆、RSI 与部署：<a href="java/#附录架构图索引">见文档附录</a>。</p>
+    <p>仓库：<a href="{REPO}">blankbrains/Ovi-Agent-Java</a> ｜ 站点：<code>{SITE}</code></p>
   </div>
 </div>
 </body>

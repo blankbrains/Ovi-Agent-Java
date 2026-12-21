@@ -1672,13 +1672,13 @@ def build_deployment() -> str:
 # ============================================================ 25 beginner-01 ====
 def build_beginner_map() -> str:
     W, H = 1520, 700
-    b: list[str] = header(W, "新手导览 · 系统全景与最小词汇表")
+    b: list[str] = header(W, "系统导览 · 组件、请求生命周期与核心词汇")
 
     ya = 56
-    b.append(container(28, ya, 1444, block_h(1, 84, 0), "A", "先记住这张图：用户说一句话，系统里发生了什么", "blue",
-                       subtitle="从左到右、从上到下，就是一次请求的生命周期"))
+    b.append(container(28, ya, 1444, block_h(1, 84, 0), "A", "一次请求的完整生命周期", "blue",
+                       subtitle="从左到右为一次请求的处理顺序"))
     flow = [
-        ("① 用户输入", "在桌面端输入一句话\n（对话页输入框）"),
+        ("① 用户输入", "在桌面端输入消息\n（对话页输入框）"),
         ("② 前端发 RPC", "WebSocket 发 JSON-RPC\nconversation.send"),
         ("③ Host 建 Run", "写消息、建 Run 记录\n状态 pending → running"),
         ("④ Agent Loop", "预算 → 上下文 → 检查点\n→ 模型 → 工具"),
@@ -1698,7 +1698,7 @@ def build_beginner_map() -> str:
     b.append(container(28, yb, 700, hb, "B", "两个进程，一个数据库", "teal",
                        subtitle="先弄清它们各自的角色"))
     proc = [
-        ("桌面端 desktop/", "Electron + React：你看到的界面，只负责展示和发请求"),
+        ("桌面端 desktop/", "Electron + React：界面层，负责展示与发起请求"),
         ("Host backend-java/", "Spring Boot：真正干活的进程，执行循环、工具、审批都在这里"),
         ("SQLite 数据库", "backend-java/.ovi-agent-java/ovi-agent-java.db：唯一的事实来源"),
         ("工作区 workspace/", "Agent 唯一能读写文件的目录（沙箱边界）"),
@@ -1706,24 +1706,24 @@ def build_beginner_map() -> str:
     for i, (t, s) in enumerate(proc):
         b.append(card(48, rows_b[i], 660, 60, t, s, "teal", 13.2, 10.6))
 
-    b.append(container(756, yb, 716, hb, "C", "最容易混淆的 8 个词（先记住一句话版本）", "amber",
-                       subtitle="后面每一章都会展开讲"))
+    b.append(container(756, yb, 716, hb, "C", "8 个核心名词", "amber",
+                       subtitle="后续章节逐一展开"))
     rows_c = rows(yb + TOP, 8, 30, 5)
     words = [
         ("Run", "一次完整的「用户请求 → 模型多轮 → 最终回答」执行记录"),
-        ("Tool Call", "模型说「我要调用 list_files」，Host 决定能不能执行"),
+        ("Tool Call", "模型提议调用 list_files，Host 决定是否执行"),
         ("Checkpoint", "执行到某一步时的状态快照，用来中断后恢复"),
-        ("Approval", "敏感操作（写文件、执行命令）执行前要你点「允许」"),
+        ("Approval", "敏感操作（写文件、执行命令）执行前需人工确认"),
         ("Context / 上下文", "这一次发给模型的全部文字：系统提示 + 记忆 + 历史"),
-        ("Memory / 记忆", "跨会话保存、经你审核后才会被用到的长期事实"),
-        ("MCP", "一种标准协议，让外部工具服务接入（像给 Agent 装插件）"),
+        ("Memory / 记忆", "跨会话保存、经人工审核后才会使用的长期事实"),
+        ("MCP", "让外部工具服务以子进程方式接入的标准协议"),
         ("RSI", "让 Skill 通过 A/B 评测自动改进的机制，但发布必须人审"),
     ]
     for i, (t, s) in enumerate(words):
         b.append(card(776, rows_c[i], 676, 30, t, s, "amber", 12.4, 10.0))
 
     ny = yb + hb + 32
-    b.append(note_line(760, ny, "记住一句话：模型只负责「提议」，Host 负责「决策与执行」——所有权限、预算、沙箱都在 Host 侧",
+    b.append(note_line(760, ny, "模型负责提议，Host 负责决策与执行：权限、预算与沙箱都在 Host 侧",
                        colour="#64748B", size=12.5))
     b.append(note_line(760, ny + 26, "本文档所有图都是同一套配色：蓝=桌面端/入口 · 绿=Host 编排 · 紫=执行内核 · 橙=治理层 · 青=存储 · 红=外部资源",
                        colour="#94A3B8", size=12))
@@ -1736,7 +1736,7 @@ def build_beginner_start() -> str:
     b: list[str] = header(W, "启动与配置 · 从零把项目跑起来")
 
     ya = 56
-    b.append(container(28, ya, 1444, block_h(1, 96, 0), "A", "本地启动三步走（新手照做即可）", "blue",
+    b.append(container(28, ya, 1444, block_h(1, 96, 0), "A", "本地启动三步走", "blue",
                        subtitle="本机只保留代码和文档，构建/运行在服务器或 Docker 里做"))
     steps = [
         ("① 构建", "cd backend-java\nmvn -B test\nmvn -B package"),
@@ -1766,7 +1766,7 @@ def build_beginner_start() -> str:
     for i, (t, s) in enumerate(cfg):
         b.append(card(48, rows_b[i], 720, 38, t, s, "amber", 13.0, 10.5))
 
-    b.append(container(816, yb, 656, hb, "C", "关键环境变量一览（最常用的 8 个）", "teal",
+    b.append(container(816, yb, 656, hb, "C", "关键环境变量（8 个常用项）", "teal",
                        subtitle="完整清单见 application.yml"))
     envs = [
         ("OVI_AGENT_PROVIDER", "openai / qwen / deepseek / anthropic"),
@@ -1816,7 +1816,7 @@ def build_beginner_flow() -> str:
     rows_b = rows(yb + TOP, 4, 44, 8)
     hb = block_h(4, 44, 8)
     b.append(container(28, yb, 760, hb, "B", "Host 视角：conversation.send 里依次做了什么", "teal",
-                       subtitle="这是理解整个项目最重要的一条链路"))
+                       subtitle="一次 conversation.send 的完整链路"))
     host = [
         ("1. 校验与落库", "required(conversation_id/content) → 写入 messages(role=user)"),
         ("2. 建 Run", "runs 表新增一行：status=pending，记录 user_message"),
@@ -1864,7 +1864,7 @@ def build_beginner_tables() -> str:
     ya = 56
     rows_a = rows(ya + TOP, 5, 40, 8)
     ha = block_h(5, 40, 8)
-    b.append(container(28, ya, 700, ha, "A", "会话与执行（最核心的 5 张）", "blue",
+    b.append(container(28, ya, 700, ha, "A", "会话与执行（5 张核心表）", "blue",
                        subtitle="对话、消息、运行、事件、检查点"))
     core = [
         ("conversations", "会话：id / title / created_at / updated_at"),
@@ -1974,7 +1974,7 @@ def build_beginner_rpc() -> str:
 
 def build_beginner_tests() -> str:
     W, H = 1520, 700
-    b: list[str] = header(W, "测试地图 · 66 个 JUnit 用例都在测什么")
+    b: list[str] = header(W, "测试地图 · 66 个 JUnit 用例分布")
 
     ya = 56
     rows_a = rows(ya + TOP, 4, 42, 8)

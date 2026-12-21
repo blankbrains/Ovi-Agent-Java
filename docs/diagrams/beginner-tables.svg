@@ -31,7 +31,7 @@
 <rect x="28" y="56" width="700" height="306" rx="24" fill="url(#g88)" stroke="#C4DBFB" stroke-width="1.6" filter="url(#shadowBox)"/>
 <rect x="44" y="70" width="26" height="26" rx="9" fill="#2563EB"/>
 <text x="57" y="87.5" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
-<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">会话与执行（最核心的 5 张）</text>
+<text x="78" y="86" font-size="14.5" font-weight="700" fill="#2563EB">会话与执行（5 张核心表）</text>
 <text x="78" y="102" font-size="11.5" fill="#7C8BA1">对话、消息、运行、事件、检查点</text>
 <rect x="48" y="114" width="660" height="40" rx="14" fill="#FFFFFF" stroke="#E6ECF5" stroke-width="1.2" filter="url(#shadowCard)"/>
 <rect x="57" y="125" width="4.5" height="18" rx="2.25" fill="#2563EB"/>
