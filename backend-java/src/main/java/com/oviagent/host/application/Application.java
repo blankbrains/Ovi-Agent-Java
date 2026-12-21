@@ -1700,8 +1700,23 @@ public class Application implements SkillHost, ToolExecutor.Services {
                 }
             } catch (SQLException ignored) {
             }
+            cancelRunApprovals(rid);
         }
         return runGet(mapOf("run_id", rid));
+    }
+
+    /** 取消该 Run 仍处于 pending 的审批，避免界面残留无法处理的审批卡片。 */
+    private void cancelRunApprovals(String runId) {
+        try {
+            List<Row> rows = db.fetchAll("SELECT data_json FROM approvals WHERE status='pending'");
+            for (Row row : rows) {
+                Map<String, Object> approval = Json.toMap(Json.loads(row.str("data_json", "{}"), null));
+                if (runId.equals(String.valueOf(approval.get("run_id")))) {
+                    cancelApproval(String.valueOf(approval.get("id")));
+                }
+            }
+        } catch (SQLException ignored) {
+        }
     }
 
     private Map<String, Object> runInterrupt(Map<String, Object> params) {

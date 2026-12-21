@@ -80,7 +80,7 @@ function Page({title,subtitle,actions,children}:{title:string;subtitle:string;ac
 function Empty({icon:Icon=Zap,title,hint,action}:{icon?:typeof Zap;title:string;hint:string;action?:React.ReactNode}){return <div className="empty"><Icon size={28}/><h3>{title}</h3><p>{hint}</p>{action}</div>}
 function Busy(){return <div className="busy" role="status"><RefreshCw size={18}/><span>加载中</span></div>}
 function ErrorBox({error}:{error:unknown}){return <div className="error-box" role="alert">{error instanceof Error?error.message:String(error)}</div>}
-function statusChinese(value:string){return ({pending:'待处理',active:'进行中',running:'运行中',blocked:'受阻',completed:'已完成',failed:'失败',interrupted:'已中断',cancelled:'已取消',paused:'已暂停',approved:'已允许',denied:'已拒绝',available:'可用',unavailable:'不可用',restart_required:'需重启',archived:'已归档',candidate:'待审核',quarantined:'已隔离',superseded:'已替代',observing:'观察中',ready:'待审核',promoted:'已安装'} as Record<string,string>)[value]||value}
+function statusChinese(value:string){return ({pending:'待处理',active:'进行中',running:'运行中',blocked:'受阻',completed:'已完成',failed:'失败',interrupted:'已中断',cancelled:'已取消',paused:'已暂停',approved:'已允许',denied:'已拒绝',available:'可用',unavailable:'不可用',restart_required:'需重启',archived:'已归档',candidate:'待审核',quarantined:'已隔离',superseded:'已替代',observing:'观察中',ready:'待审核',promoted:'已安装',stopped:'已停止',enabled:'已启用',disabled:'已停用'} as Record<string,string>)[value]||value}
 function Status({value}:{value:string}){return <span className={`status ${value}`}>{statusChinese(value)}</span>}
 
 const starterPrompts=['梳理这个项目并给出可执行计划','检查当前实现的风险与缺口','完成一个任务并把结果发布为交付物']
@@ -93,7 +93,12 @@ function Chat({initialConversationId,requestedMode,onOpenRun}:{initialConversati
   useEffect(()=>{if(requestedMode)setMode(requestedMode)},[requestedMode])
   const conversations=useQuery({queryKey:['conversations'],queryFn:()=>rpc.call<{conversations:Conversation[]}>('conversation.list',{limit:100}).then(x=>x.conversations)})
   const ordered=useMemo(()=>[...(conversations.data||[])].sort((a,b)=>Number(pinned.includes(b.id))-Number(pinned.includes(a.id))),[conversations.data,pinned])
-  useEffect(()=>{if(!selected&&ordered[0])setSelected(initialConversationId||ordered[0].id)},[ordered,selected,initialConversationId])
+  useEffect(()=>{
+    if(!conversations.data)return
+    if(selected&&ordered.some(item=>item.id===selected))return
+    if(initialConversationId&&ordered.some(item=>item.id===initialConversationId)){setSelected(initialConversationId);return}
+    if(ordered[0])setSelected(ordered[0].id)
+  },[ordered,selected,initialConversationId,conversations.data])
   const detail=useQuery({queryKey:['conversation',selected],enabled:!!selected,queryFn:()=>rpc.call<{conversation:Conversation;messages:Message[]}>('conversation.get',{conversation_id:selected})})
   const tasks=useQuery({queryKey:['tasks',selected],enabled:!!selected,queryFn:()=>rpc.call<{tasks:Task[]}>('task.list',{conversation_id:selected,limit:100}).then(x=>x.tasks)})
   const runs=useQuery({queryKey:['runs',selected],enabled:!!selected,queryFn:()=>rpc.call<{runs:Run[]}>('run.list',{conversation_id:selected,limit:20}).then(x=>x.runs)})
@@ -106,7 +111,7 @@ function Chat({initialConversationId,requestedMode,onOpenRun}:{initialConversati
   useEffect(()=>rpc.on('agent.event',(event:any)=>{if(event?.conversation_id===selected)setLive(previous=>reduceAgentEvent(previous,event))}),[selected])
   // 流式输出时保持视图贴近最新消息；用户向上翻阅时不强行拉回。
   useEffect(()=>{const box=streamRef.current;if(!box)return;const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<160;if(nearBottom||live?.status==='starting')box.scrollTo({top:box.scrollHeight,behavior:'auto'})},[live?.content,live?.reasoning,live?.toolActivity.length,detail.data?.messages.length])
-  const pendingApproval=approvals.data?.find(item=>!live?.runId||item.run_id===live.runId)
+  const pendingApproval=approvals.data?.find(item=>live?.runId?item.run_id===live.runId:item.conversation_id===selected)
   const approval=useMutation({mutationFn:({id,yes,scope}:{id:string;yes:boolean;scope:PermissionScope})=>rpc.call(yes?'approval.approve':'approval.deny',{approval_id:id,scope}),onSuccess:()=>approvals.refetch()})
   const interrupt=useMutation({mutationFn:(id:string)=>rpc.call('run.interrupt',{run_id:id}),onSuccess:()=>setLive(previous=>previous?{...previous,status:'interrupted'}:null)})
   const recover=useMutation({mutationFn:(id:string)=>rpc.call('run.recover',{run_id:id}),onSuccess:()=>{qc.invalidateQueries({queryKey:['runs',selected]});qc.invalidateQueries({queryKey:['conversation',selected]})}})

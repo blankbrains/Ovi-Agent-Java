@@ -19,9 +19,10 @@ class RpcClient {
   connect() {
     if (this.socket && this.socket.readyState <= WebSocket.OPEN) return
     this.status = 'connecting'; this.onStatus?.(this.status)
-    this.socket = new WebSocket(rpcUrl())
-    this.socket.onopen = () => { this.status = 'connected'; this.onStatus?.(this.status) }
-    this.socket.onmessage = event => {
+    const socket = new WebSocket(rpcUrl())
+    this.socket = socket
+    socket.onopen = () => { if (this.socket !== socket) return; this.status = 'connected'; this.onStatus?.(this.status) }
+    socket.onmessage = event => {
       let msg:any
       try { msg = JSON.parse(event.data) } catch { return }
       if (msg.id !== undefined && msg.id !== null) {
@@ -29,7 +30,9 @@ class RpcClient {
         msg.error ? item.reject(new RpcError(msg.error.code, msg.error.message, msg.error.data)) : item.resolve(msg.result)
       } else if (msg.method) this.handlers.get(msg.method)?.forEach(handler => handler(msg.params))
     }
-    this.socket.onclose = () => {
+    socket.onclose = () => {
+      // 旧连接晚于新连接关闭时，不要覆盖新连接的状态或再排一次重连。
+      if (this.socket !== socket) return
       this.status = 'offline'; this.onStatus?.(this.status)
       // 旧连接上的请求不会在重连后收到响应，因此立即拒绝并清理定时器。
       this.pending.forEach(item => {window.clearTimeout(item.timer);item.reject(new Error('Host 连接已断开，请确认后端仍在运行。'))}); this.pending.clear()
