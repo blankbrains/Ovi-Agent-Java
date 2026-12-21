@@ -280,7 +280,23 @@ tbody tr:last-child td{border-bottom:0}
 <li><a href="#3-测试地图67-个用例分布">3. 测试地图：67 个用例分布</a></li>
 </ul>
 </li>
-<li><a href="#十七项目面经">十七、项目面经</a></li>
+<li><a href="#十七技术选型与权衡">十七、技术选型与权衡</a><ul>
+<li><a href="#171-选型前提">17.1 选型前提</a></li>
+<li><a href="#172-存储与检索sqlite-而不是独立数据库或向量库">17.2 存储与检索：SQLite 而不是独立数据库或向量库</a></li>
+<li><a href="#173-进程间通信websocket--json-rpc-20">17.3 进程间通信：WebSocket + JSON-RPC 2.0</a></li>
+<li><a href="#174-后端框架与并发模型">17.4 后端框架与并发模型</a></li>
+<li><a href="#175-模型接入三种协议自实现不依赖-sdk-或-langchain">17.5 模型接入：三种协议自实现，不依赖 SDK 或 LangChain</a></li>
+<li><a href="#176-工具治理常驻--按需激活而不是全量暴露">17.6 工具治理：常驻 + 按需激活，而不是全量暴露</a></li>
+<li><a href="#177-上下文压缩四道闸门而不是只截断或只丢历史">17.7 上下文压缩：四道闸门，而不是只截断或只丢历史</a></li>
+<li><a href="#178-审批与沙箱hmac-绑定完整参数--macos-seatbelt">17.8 审批与沙箱：HMAC 绑定完整参数 + macOS Seatbelt</a></li>
+<li><a href="#179-检查点恢复与自动化幂等">17.9 检查点恢复与自动化幂等</a></li>
+<li><a href="#1710-skill-rsi统计门槛--人工门控">17.10 Skill RSI：统计门槛 + 人工门控</a></li>
+<li><a href="#1711-前端electron--事件驱动刷新">17.11 前端：Electron + 事件驱动刷新</a></li>
+<li><a href="#1712-备选方案速查">17.12 备选方案速查</a></li>
+<li><a href="#1713-开发过程中的经验">17.13 开发过程中的经验</a></li>
+</ul>
+</li>
+<li><a href="#十八项目面经">十八、项目面经</a></li>
 <li><a href="#附录架构图索引">附录：架构图索引</a><ul>
 <li><a href="#系统导览图6-张">系统导览图（6 张）</a></li>
 <li><a href="#模块架构图24-张">模块架构图（24 张）</a></li>
@@ -293,7 +309,7 @@ tbody tr:last-child td{border-bottom:0}
   <main class="content">
 <h1 id="ovi-agent-长任务自进化桌面-ai-agent-harness">Ovi-Agent 长任务自进化桌面 AI Agent Harness</h1>
 <blockquote>
-<p>这份文档面向第一次接触本项目的读者，按「定位与概念 → 设计取舍 → 代码实现」的顺序组织，名词第一次出现时给出解释并配对应图示。建议先读第一、二章建立概念，再读第六至八章理解整体结构，随后按第四、九至十五章逐个模块深入，第十六、十七章用于复习与面试。</p>
+<p>这份文档面向第一次接触本项目的读者，按「定位与概念 → 设计取舍 → 代码实现」的顺序组织，名词第一次出现时给出解释并配对应图示。建议先读第一、二章建立概念，再读第六至八章理解整体结构，随后按第四、九至十五章逐个模块深入，第十六至十八章用于复习与面试。</p>
 <p>全文配 <strong>30 张彩色分层架构图</strong>（<code>docs/diagrams/*.svg</code>，每张图下方附说明文字），其中 6 张是系统总览图（<code>beginner-*.svg</code>）。</p>
 <p>关键机制在讲解的正文位置直接附上<strong>核心源码节选</strong>（标注 <code>com.oviagent.host.&lt;包&gt;.&lt;类&gt;</code>，只保留主干、<code>...</code> 表示省略），覆盖执行循环、三级预算、上下文压缩、模型流式调用、工具门禁、审批 HMAC、沙箱、检查点恢复、记忆检索与审核、自动化幂等认领、Skill RSI 统计门槛。</p>
 <p>技术栈：Java 17、Spring Boot 3.5、sqlite-jdbc、SQLite schema v6（21 张表 + FTS5）、Electron 桌面端。</p>
@@ -442,7 +458,7 @@ tbody tr:last-child td{border-bottom:0}
 <tr>
 <td>测试</td>
 <td>JUnit 5 + Spring Boot Test（67 passed）</td>
-<td>行为不变量逐条断言，见第十七节</td>
+<td>行为不变量逐条断言，见第十六章第 3 节</td>
 </tr>
 <tr>
 <td>镜像</td>
@@ -2175,7 +2191,214 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 <h3 id="3-测试地图67-个用例分布">3. 测试地图：67 个用例分布</h3>
 <p><img alt="测试地图：67 个 JUnit 用例分布" src="../diagrams/beginner-tests.svg" /></p>
 <p class="caption">图：测试地图：核心不变量 27 个 + RPC 与端到端 22 个 + Skill/RSI 12 个 + Web/数据库/骨架 6 个（共 67 个 JUnit 用例）</p>
-<h2 id="十七项目面经">十七、项目面经</h2>
+<h2 id="十七技术选型与权衡">十七、技术选型与权衡</h2>
+<blockquote>
+<p>本章整理关键实现点的备选方案、取舍理由与适用边界，用于回答「为什么不用 X」。所有理由都对应本仓库的约束与代码，而不是泛泛的优劣对比。</p>
+</blockquote>
+<h3 id="171-选型前提">17.1 选型前提</h3>
+<p>运行场景先决定了大部分选择：</p>
+<ul>
+<li><strong>单用户、本机</strong>：没有多租户、分布式与高并发写需求；数据规模是会话百级、事件万级、active 记忆上限 50 条。</li>
+<li><strong>零运维</strong>：安装后直接运行，不额外部署数据库、向量库或消息队列。</li>
+<li><strong>可审计</strong>：请求、事件、审批、证据都能回放；数据要么是可读的 Markdown，要么是单文件 SQLite。</li>
+<li><strong>可测试</strong>：关键行为都有不变量断言（后端 67 个用例、前端 22 个用例）。</li>
+<li><strong>可控</strong>：不引入框架黑盒，模型协议、循环、压缩、沙箱均自行实现。</li>
+</ul>
+<h3 id="172-存储与检索sqlite-而不是独立数据库或向量库">17.2 存储与检索：SQLite 而不是独立数据库或向量库</h3>
+<p><strong>备选</strong>：PostgreSQL + pgvector、Milvus / Qdrant / Chroma、纯内存索引 + 文件。</p>
+<p><strong>选择</strong>：SQLite（WAL、<code>busy_timeout=15000</code>、每操作独立连接、显式 <code>BEGIN IMMEDIATE</code>）承载全部结构化数据；记忆检索用内嵌 FTS5（trigram，bm25）+ 可选 OpenAI 兼容 embedding 存入 <code>memory_vectors</code> 表，两路用 RRF <code>1/(60+rank)</code> 融合，最多返回 5 条已审核记忆。</p>
+<p><strong>理由</strong>：
+- 规模不匹配：active 记忆上限 50 条、候选百级，暴力余弦只需排序 30 个候选；上向量库要额外的进程、端口、备份与故障模式。
+- 一致性：Run、事件、检查点、审批、记忆同库同事务；会话删除的级联、升级前备份（自动复制备份文件）都简单。
+- 离线可用：未配置嵌入模型时只用 FTS5；嵌入服务失败捕获后降级，不阻断 Run。
+- 中文检索：trigram 分词对中文友好；2 字符短查询走 LIKE 回退。
+- RRF 不依赖两路分数的尺度，两路得分不可比也能融合。</p>
+<p><strong>代价</strong>：向量以 JSON 文本存储、全表余弦，规模上限明显；单写者模型不适合高并发多用户。数据量到万级或多租户时应换 pgvector 或专用向量库。</p>
+<h3 id="173-进程间通信websocket--json-rpc-20">17.3 进程间通信：WebSocket + JSON-RPC 2.0</h3>
+<p><strong>备选</strong>：REST + 轮询、REST + SSE 两套通道、gRPC、本地 Unix socket。</p>
+<p><strong>选择</strong>：一条 WebSocket 承载 JSON-RPC 2.0，请求/响应按 <code>id</code> 关联，服务端通知（<code>agent.event</code>、<code>approval.required</code>、<code>run.status</code> 等）走同一条连接。</p>
+<p><strong>理由</strong>：
+- 一条连接同时解决请求/响应与主动推送，避免 REST 轮询的空转或「POST + SSE」两套协议。
+- JSON-RPC 自带错误码约定：-32600 非法请求、-32601 方法不存在、-32602 参数错误、-32603 内部错误、-32001 业务拒绝等，客户端按码分支即可。
+- 方法清单可枚举：<code>system.info</code> 返回 <code>rpc_methods</code>，契约测试直接核对 70 个方法。
+- 浏览器、Node、Python 脚本都能直接连，不需要 protobuf 工具链；本机回环没有二进制编码的收益。
+- 无 <code>id</code> 的消息即为通知，协议本身区分请求与广播。</p>
+<p><strong>代价</strong>：大载荷要手工裁剪（<code>model_request</code> 的 <code>request</code> 字段默认不进广播与 <code>trace.get</code>）；单连接上的请求并发由客户端自己管理 <code>pending</code> 表与超时。</p>
+<h3 id="174-后端框架与并发模型">17.4 后端框架与并发模型</h3>
+<p><strong>备选</strong>：纯 <code>HttpServer</code> + 手写路由、Servlet、Vert.x；线程池 vs 协程 vs 多进程。</p>
+<p><strong>选择</strong>：Spring Boot 3.5（<code>spring-boot-starter-web</code> + <code>spring-boot-starter-websocket</code>）；平台线程池 + <code>CompletableFuture</code>，每个 Run 一个 future，审批等待阻塞在 <code>CompletableFuture.get()</code>，取消通过 <code>future.cancel(true)</code> 协作中断。</p>
+<p><strong>理由</strong>：
+- Spring Boot 内嵌 Tomcat、原生 <code>TextWebSocketHandler</code>、配置绑定与测试基建完整；<code>Hub</code> 自实现 JSON-RPC 分发，不引入 STOMP，避免协议层膨胀。
+- 负载以 IO 等待为主（模型流式响应、HTTP 工具、子进程、审批等待），JDK 17 平台线程池已足够承载单机几十个并行 Run；无需虚拟线程的额外复杂度。
+- 取消语义：<code>future.cancel(true)</code> 置中断标志，执行循环在各层检查；审批等待捕获 <code>InterruptedException</code> 返回拒绝。
+- 线程池与 <code>CompletableFuture</code> 的阻塞模型让「等待审批」实现直接，不需要把整个循环改写成回调。</p>
+<p><strong>代价</strong>：并发上限取决于线程池；CPU 密集操作会占用工作线程，因此 token 估算使用轻量公式而不是分词器。</p>
+<h3 id="175-模型接入三种协议自实现不依赖-sdk-或-langchain">17.5 模型接入：三种协议自实现，不依赖 SDK 或 LangChain</h3>
+<p><strong>备选</strong>：OpenAI / Anthropic 官方 SDK、LangChain 等框架、只支持一种协议。</p>
+<p><strong>选择</strong>：<code>ModelClient</code> 自行实现 OpenAI Chat Completions（SSE）、OpenAI Responses、Anthropic Messages，流式解析、推理片段、工具调用与用量归一化都在 <code>agent/ModelClient.java</code>。</p>
+<p><strong>理由</strong>：
+- 需要处理网关差异：<code>stream_options.include_usage</code> 只有 DashScope 网关会拒绝，其余网关必须带；空工具输出必须是 <code>""</code> 而不是 JSON <code>null</code>（LiteLLM 会 400）。这些细节只有掌控请求体才能处理。
+- 用量归一化需要跨协议统一：OpenAI 的 <code>cached_tokens</code>、<code>prompt_cache_hit_tokens</code>、Anthropic 的 <code>cache_read</code> / <code>cache_creation</code>，输入总量把缓存 token 计入。
+- 重试策略自己控制：只在尚未向界面发出流式内容时重试三次（<code>0.4 * 2^n</code> 退避），避免重复片段。
+- 不引入框架：循环、预算、压缩、审批都在 Host 里，框架黑盒会挡住恢复与审计。</p>
+<p><strong>代价</strong>：新协议要自己加；网关兼容性依赖实测。</p>
+<h3 id="176-工具治理常驻--按需激活而不是全量暴露">17.6 工具治理：常驻 + 按需激活，而不是全量暴露</h3>
+<p><strong>备选</strong>：把全部工具声明都给模型、动态路由、每次只给一个工具。</p>
+<p><strong>选择</strong>：核心 11 个常驻；其余 32 个经 <code>tool_catalog</code> 按能力检索激活，每次最多 8 个；动态 MCP 与 <code>computer_*</code> 同样要激活。</p>
+<p><strong>理由</strong>：
+- 工具声明本身占上下文（每份几十到几百 token），全部暴露会挤占历史预算。
+- 工具越多模型越容易选错；先用 <code>tool_catalog</code> 检索再激活，相当于给模型两层注意力。
+- 激活集合写入检查点（<code>activated_tools</code>），恢复时还原，不丢可见性。
+- 执行前仍要过模式白名单、激活可见性、审批与沙箱，激活不等于可执行。</p>
+<p><strong>代价</strong>：多一次工具调用往返；System 提示明确要求「调用可选能力前先检索」。</p>
+<h3 id="177-上下文压缩四道闸门而不是只截断或只丢历史">17.7 上下文压缩：四道闸门，而不是只截断或只丢历史</h3>
+<p><strong>备选</strong>：只截断工具输出、只保留最近 N 条、RAG 式检索历史、一次性摘要。</p>
+<p><strong>选择</strong>：按代价从低到高四道闸门——工具结果首尾截断 → 旧前缀滚动摘要 → 按用户轮次丢弃最早消息 → 超 <code>max_input</code> 直接抛错。</p>
+<p><strong>理由</strong>：
+- 每种手段损失的信息不同：截断只丢长输出的中间部分；摘要保语义但可能失真；丢最早轮次是最后的有损兜底；超上限必须报错而不是静默截断。
+- 摘要必须先校验（非空、≤ 24000 字符、与来源有词项重叠），失败退回截取式摘要，避免空摘要写进 <code>kv</code> 后被后续每轮沿用。
+- 配对不拆散：<code>suffixStart</code> 跳过开头的 <code>role=tool</code>，<code>dropFirstRound</code> 以 <code>user</code> 为边界删除，assistant 的 <code>tool_call</code> 与对应 <code>tool</code> 结果始终成对。
+- 每步重新检查并记录 <code>context_prepared</code> 事件，Trace 可回放每个步骤的预算构成。</p>
+<p><strong>代价</strong>：压缩逻辑复杂；阈值与不变量需要单独测试（<code>CoreRuntimeTest</code>）。</p>
+<h3 id="178-审批与沙箱hmac-绑定完整参数--macos-seatbelt">17.8 审批与沙箱：HMAC 绑定完整参数 + macOS Seatbelt</h3>
+<p><strong>备选</strong>：按工具名白名单、按命令前缀或正则匹配、每次审批；沙箱用容器或 bubblewrap。</p>
+<p><strong>选择</strong>：持久授权规则用 HMAC 绑定规范化后的完整参数；作用域优先级 <code>run &gt; conversation &gt; global</code>；无系统密钥链时只允许 <code>once</code>。沙箱在 macOS 用 Seatbelt profile，非 macOS 对需要隔离的进程直接拒绝。</p>
+<p><strong>理由</strong>：
+- 按工具名允许等于一次授权所有后续命令，粒度太粗；HMAC 绑定完整参数后，改一个字符就是一次新调用，必须重新审批，同时不持久化明文参数。
+- 「需要隔离」必须真隔离：Linux 没有同等内置机制，bubblewrap/seccomp 需要额外依赖与配置；选择拒绝执行而不是无沙箱裸跑，这是设计行为而非缺陷。
+- 路径 <code>resolve</code> 折叠 <code>..</code> 与符号链接后再确认仍在工作区内；环境变量只保留白名单，避免把宿主机凭据带进子进程。
+- 审批与计划确认是两道独立关口：<code>task.plan_accept</code> 决定做不做，<code>approval.*</code> 决定这一步能不能做。</p>
+<p><strong>代价</strong>：非 macOS 平台上 <code>shell</code> 与默认 MCP 不可用（返回明确错误）。</p>
+<h3 id="179-检查点恢复与自动化幂等">17.9 检查点恢复与自动化幂等</h3>
+<p><strong>备选</strong>：只存最终结果、从崩溃点重放、内存去重、时间窗去重。</p>
+<p><strong>选择</strong>：在模型请求前与每轮工具后各存一次检查点；恢复克隆检查点起新 Run 并继承消息、用量与模型调用次数；自动化认领在一个 <code>BEGIN IMMEDIATE</code> 事务里完成，去重键为 <code>sha256(automation_id + "\0" + scheduled_for)</code>；重启时 running 标 <code>interrupted</code> 不重放，pending 恢复一次。</p>
+<p><strong>理由</strong>：
+- 工具执行后存检查点，恢复时已执行的工具调用不会重跑；MCP 调用失败重启服务器但不重发请求，明确标记「结果不确定」。
+- 继承用量与调用次数，恢复不重复计费，跨恢复统一预算。
+- 内存去重重启即丢失；时间窗去重边界模糊。唯一键 + 事务把「查重 → 建会话/消息/Run → 写 occurrence → 更新下次时间」做成原子操作。</p>
+<p><strong>代价</strong>：检查点体积随历史增长，只保留最新一份（<code>ON CONFLICT(run_id) DO UPDATE</code>）。</p>
+<h3 id="1710-skill-rsi统计门槛--人工门控">17.10 Skill RSI：统计门槛 + 人工门控</h3>
+<p><strong>备选</strong>：只看通过率差值、自动发布、一次性多编辑。</p>
+<p><strong>选择</strong>：单点锚点编辑 A/B；发布门槛 <code>min_tasks=8</code>、<code>min_repeats=2</code>、<code>alpha=0.05</code>、token 与调用增幅 ≤ 125%；bootstrap 95% 区间下界 &gt; 0 且符号检验通过；成本端用 Bonferroni 校正（<code>alpha/2</code>）；家族退化与劣于无 Skill 一律拒绝；留出样本此前暴露过会拒绝使用；最终人工复核 <code>winner_hash</code>。</p>
+<p><strong>理由</strong>：
+- 小样本只看均值会被偶然波动误导，统计检验与重复让结论更稳。
+- 质量优先、成本其次：只有质量提升不显著时才看成本（节省调用/错误的双侧检验）。
+- 单点编辑便于归因（消融、Shapley）与回滚；留出集防泄漏。
+- 永不自动启用：候选、复核、发布、回滚都留人工入口。</p>
+<p><strong>代价</strong>：评测成本高（dev + 回归 + 留出，每题重复 2 次），默认不自动触发。</p>
+<h3 id="1711-前端electron--事件驱动刷新">17.11 前端：Electron + 事件驱动刷新</h3>
+<p><strong>备选</strong>：Tauri、纯浏览器页面、轮询刷新。</p>
+<p><strong>选择</strong>：Electron + React + Vite + TanStack Query；<code>assistant_delta</code> / <code>reasoning_delta</code> 只更新本地状态（<code>liveState</code> 归并），持久事件按事件类型失效对应查询；<code>conversation.send</code> / <code>run.recover</code> 超时 30 分钟，其余 30 秒。</p>
+<p><strong>理由</strong>：
+- 流式 token 每个都回查数据库会让界面追不上输出，因此 token 走本地 reducer，只有 <code>tool_result</code>、<code>approval_*</code>、<code>agent_completed</code> 等持久事件才失效查询。
+- <code>conversation.send</code> 阻塞到 Run 结束（可能等审批数分钟），长超时只给这两个方法。
+- 独立置顶审批窗口（<code>#approval</code>）只在 <code>ui_scope=desktop</code> 或 <code>computer_*</code> 时打开，避免主窗口被遮住。
+- Electron 直接读写本地文件与进程，与 Host 同机同用户，不需要额外鉴权层。</p>
+<p><strong>代价</strong>：安装包体积较大；桌面端构建依赖 Node 20。</p>
+<h3 id="1712-备选方案速查">17.12 备选方案速查</h3>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>备选</th>
+<th>选择</th>
+<th>放弃原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>向量检索</td>
+<td>Milvus / Qdrant / pgvector</td>
+<td>SQLite FTS5 + 可选向量 + RRF</td>
+<td>数据量小、要零运维、要同库事务</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>PostgreSQL / MySQL</td>
+<td>SQLite</td>
+<td>单用户本机、单文件、可备份</td>
+</tr>
+<tr>
+<td>通信</td>
+<td>REST / gRPC</td>
+<td>WebSocket + JSON-RPC 2.0</td>
+<td>一条连接同时做请求响应与推送</td>
+</tr>
+<tr>
+<td>后端框架</td>
+<td>裸 HttpServer / Servlet</td>
+<td>Spring Boot 3.5</td>
+<td>原生 WebSocket、配置绑定与测试基建</td>
+</tr>
+<tr>
+<td>并发</td>
+<td>虚拟线程 / 多进程</td>
+<td>平台线程池 + CompletableFuture</td>
+<td>IO 等待为主、阻塞等待审批直接</td>
+</tr>
+<tr>
+<td>模型接入</td>
+<td>SDK / LangChain</td>
+<td>三协议自实现</td>
+<td>网关差异与用量归一化需要掌控请求体</td>
+</tr>
+<tr>
+<td>工具暴露</td>
+<td>全量声明</td>
+<td>核心常驻 + <code>tool_catalog</code> 激活</td>
+<td>省上下文、减少选错</td>
+</tr>
+<tr>
+<td>上下文压缩</td>
+<td>只截断 / 只丢历史</td>
+<td>四道闸门</td>
+<td>损失可控、超限报错</td>
+</tr>
+<tr>
+<td>审批</td>
+<td>工具名白名单</td>
+<td>HMAC 绑定完整参数</td>
+<td>改一个字符即需重新审批</td>
+</tr>
+<tr>
+<td>沙箱</td>
+<td>容器 / bubblewrap</td>
+<td>macOS Seatbelt、非 macOS 拒绝</td>
+<td>不降级裸跑</td>
+</tr>
+<tr>
+<td>自动化去重</td>
+<td>内存 / 时间窗</td>
+<td><code>BEGIN IMMEDIATE</code> + 唯一键</td>
+<td>重启不丢、边界精确</td>
+</tr>
+<tr>
+<td>知识写入</td>
+<td>自动入库</td>
+<td>候选制 + 5 项人工检查</td>
+<td>防注入与误用</td>
+</tr>
+<tr>
+<td>RSI 发布</td>
+<td>均值比较</td>
+<td>统计检验 + 人工复核</td>
+<td>防偶然胜出与退化</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1713-开发过程中的经验">17.13 开发过程中的经验</h3>
+<ul>
+<li><strong>契约先行</strong>：先冻结 70 个 RPC、SQLite schema v6、环境变量与错误码，再实现功能；两端按同一契约写测试，改一个方法名会同时失败。</li>
+<li><strong>复现优先于猜测</strong>：每个问题先写最小复现（直接调 RPC 或写一个测试），确认根因再改代码。例如 <code>conversation.delete</code> 的引用断裂、取消运行后残留 pending 审批，都是先复现才确认的。</li>
+<li><strong>测试要测行为而不是时序</strong>：依赖调度顺序的测试在全量运行时会偶发失败；把「等任务取消」改成直接调用 <code>run_cancel</code> 后稳定。</li>
+<li><strong>错误映射要统一</strong>：非法 cron、非数字 <code>limit</code> 之前会冒成 <code>-32603 Internal error</code>；统一转成 <code>-32602</code> 或回退默认值，并给两版补了同样的用例。</li>
+<li><strong>网关兼容性靠实测</strong>：空工具输出必须是 <code>""</code> 而不是 <code>null</code>；<code>stream_options.include_usage</code> 只有 DashScope 省略；这类细节只有对真实网关跑过才会暴露。</li>
+<li><strong>并发要显式建模</strong>：SQLite 需要 <code>busy_timeout</code>；自动化认领需要 <code>BEGIN IMMEDIATE</code> 与去重键；WebSocket 重连时要防止旧连接的 <code>onclose</code> 覆盖新连接状态。</li>
+<li><strong>引用完整性</strong>：删除会话保留审计记录，但断开 <code>runs.conversation_id</code>、清理会话级权限规则与摘要键，避免孤儿数据在后续恢复或校验时报错。</li>
+<li><strong>文档与测试同步</strong>：改动用例数、测试地图、环境变量表在提交时一起更新，避免文档与代码漂移。</li>
+</ul>
+<hr />
+<h2 id="十八项目面经">十八、项目面经</h2>
 <blockquote>
 <p>以下问答基于本仓库代码与实测结果整理。</p>
 </blockquote>

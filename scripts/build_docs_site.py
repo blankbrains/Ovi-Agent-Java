@@ -315,6 +315,7 @@ FEATURES = [
     ("04", "分层记忆与知识", "长期记忆、核心记忆、Wiki、Task Spec 全部候选制 + 5 项人工检查；SQLite + Markdown 双存储，FTS5 trigram + 向量 RRF。"),
     ("05", "扩展与自进化", "MCP 子进程管理、Skill 安装/版本/恢复、重复成功轨迹 → Skill 候选 → 受控 A/B 评测（RSI）→ 人工复核 → 发布/回滚。"),
     ("06", "自动化与交付", "once/interval/cron 调度（IANA 时区）、BEGIN IMMEDIATE 幂等认领、文件与 URL 交付物发布、下载鉴权。"),
+    ("07", "技术选型与权衡", "逐项对比备选方案与取舍：为何 SQLite + FTS5 而非向量库、为何 WebSocket + JSON-RPC、为何自实现模型协议、HMAC 参数绑定与沙箱边界。"),
 ]
 
 
@@ -329,6 +330,7 @@ def render_landing() -> str:
             (FEATURES[3][0], FEATURES[3][1], FEATURES[3][2], "十长期记忆和任务状态"),
             (FEATURES[4][0], FEATURES[4][1], FEATURES[4][2], "十四mcp-与-skill-扩展自进化"),
             (FEATURES[5][0], FEATURES[5][1], FEATURES[5][2], "十五自动化证据与交付物"),
+            (FEATURES[6][0], FEATURES[6][1], FEATURES[6][2], "十七技术选型与权衡"),
         ]
     )
     return f"""<!doctype html>
