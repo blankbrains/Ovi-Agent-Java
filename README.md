@@ -27,7 +27,7 @@
 
 ```bash
 cd backend-java
-mvn -B test          # 66 个 JUnit 5 用例
+mvn -B test          # 67 个 JUnit 5 用例
 mvn -B package       # 产出 target/ovi-agent-host.jar（可执行 fat jar）
 ```
 
@@ -113,7 +113,7 @@ Dockerfile / compose.yaml           主应用镜像（三阶段：前端构建 �
 ## 验证
 
 ```bash
-cd backend-java && mvn -B test      # JUnit 5：66 passed
+cd backend-java && mvn -B test      # JUnit 5：67 passed
 cd desktop && npm test && npm run typecheck && npm run build
 ```
 
