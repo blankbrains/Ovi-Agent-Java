@@ -7,6 +7,8 @@
 > 关键机制在讲解的正文位置直接附上**核心源码节选**（标注 `com.oviagent.host.<包>.<类>`，只保留主干、`...` 表示省略），覆盖执行循环、三级预算、上下文压缩、模型流式调用、工具门禁、审批 HMAC、沙箱、检查点恢复、记忆检索与审核、自动化幂等认领、Skill RSI 统计门槛。
 >
 > 技术栈：Java 17、Spring Boot 3.5、sqlite-jdbc、SQLite schema v6（21 张表 + FTS5）、Electron 桌面端。
+>
+> 正文的关键小节末尾附有「**面试中怎么讲**」口述稿，可直接用于面试回答技术选型与设计思路；全文共 37 段。
 
 ## 目录
 
@@ -177,6 +179,8 @@
 7. **可复现与可评测**：随机种子、每题重复、trace 指纹、评测锁定工具集，支持 SWE-bench / FeatureBench 批量推理。
 8. **完整工程化**：Electron 桌面端 + 独立置顶审批窗口、Docker Compose 部署、探活健康检查、多平台密钥保护、前后端测试与 lint 全部通过。
 
+> **面试中怎么讲**：如果面试官问“你这个项目技术选型是怎么定的”，我会先说约束：单用户、本机、零运维、要可审计。所以存储用 SQLite 而不是 PostgreSQL 或向量库，通信用 WebSocket + JSON-RPC 而不是 REST 加轮询，模型接入自己实现三种协议而不是套 SDK。每一项我都能说出备选、为什么不选、代价在哪——比如非 macOS 我宁可直接拒绝沙箱，也不降级成无沙箱裸跑。
+
 ### 1.5 关键设计决策
 
 | 维度 | 选型 | 设计理由 |
@@ -309,6 +313,8 @@
 
 ## 五、技术栈与启动配置
 
+> **面试中怎么讲**：技术栈是围绕“本地单机、零外部依赖”挑的：后端 Spring Boot 3 加 Java 17，存储就是 SQLite 一个文件，前端 Electron 加 React，流式只走 WebSocket 一条连接。除了模型 API，整个系统不依赖任何外部服务，所以装完就能跑，测试也能离线跑完。
+
 ### 5.1 技术栈总表
 
 | 层 | 选型 | 说明 |
@@ -438,6 +444,8 @@ backend-java/.ovi-agent-java/
 
 *图：数据模型：会话与执行、记忆与知识、治理与安全、Skill 自进化四组表*
 
+> **面试中怎么讲**：分层是按“谁有决定权”划的：Hub 只管收发，Application 负责编排和 70 个 RPC，agent 和 core 负责执行与预算，PermissionRules、Sandbox、CheckpointStore 这些治理模块横在所有工具调用前面。模型只提议，执行权全在 Host 这边，安全和恢复逻辑才有地方落。
+
 ### 6.2 70 个 RPC 方法地图
 
 前端与 Host 之间只通过这 70 个方法通信，按功能分组如下：
@@ -456,6 +464,8 @@ backend-java/.ovi-agent-java/
 服务端还会主动推「通知」（没有 `id`）：`agent.event`（执行事件）、`approval.required`、`approval.resolved`、`artifact.created`。
 
 ---
+
+> **面试中怎么讲**：前后端只有一条 WebSocket，上面跑 JSON-RPC 2.0：带 id 的是请求，服务端推的不带 id 当通知。选它是因为流式 token 和执行事件本来就要服务端主动推，用 REST 得再开 SSE 或轮询；一条连接加自带错误码，前端按 code 分支就行，70 个方法还能在 system.info 里直接列出来做契约测试。
 
 ## 七、Agent Runtime 与 Agent Loop
 
@@ -585,6 +595,8 @@ step=2  model_request    request_sha256=14c5...   (多了 tool 结果)
         agent_completed    stop_reason=completed
 ```
 
+> **面试中怎么讲**：主循环的顺序是刻意排的：先查预算再准备上下文，避免已经超支还发请求；上下文准备好才存检查点，因为检查点存的就是这一步要发给模型的东西；检查点在模型调用之前，请求中途断了能从这个输入边界恢复；工具执行完再存一次，恢复时已执行的工具不会重跑。
+
 ### 3. 模型工具调用
 
 **模型返回的 `tool_calls` 只是提议，Host 按顺序逐个执行**（同一轮多个调用不并行，以保证顺序一致）。每个调用产生：
@@ -706,6 +718,8 @@ public void observe(List<Map<String, Object>> calls) {
 }
 ```
 
+> **面试中怎么讲**：防失控不是只靠 max_steps。我做了 token 和模型调用次数两套三级阈值：预警只记事件，收尾轮收回工具声明强制模型给结论，硬上限直接停；另外还有连续 3 轮相同调用的重复守卫和电脑操作的停滞守卫。设计上宁可提前强制收尾，也不让它无限烧 token。
+
 ### 6. 中断恢复
 
 见 4.3。检查点保存于每个模型请求前与每轮工具执行后；`run.recover` 克隆检查点并继承 `usage`、`model_calls`、`activated_tools`。
@@ -719,6 +733,8 @@ public void observe(List<Map<String, Object>> calls) {
 ![可观测性：事件流、Trace 与证据](diagrams/observability.svg)
 
 *图：可观测性：事件按 Run 持久化，Trace 汇总用量与预算，证据保存原文与哈希*
+
+> **面试中怎么讲**：可观测性我拆成三层存：events 是持久事实、可以回放；trace 是给人看的汇总，带用量和预算轨迹；evidence 存工具结果原文和 sha256，用来核对结论依据。模型原始请求也落库，但默认不随事件返回，避免界面被大 payload 拖慢。
 
 ## 八、Agent Harness 设计
 
@@ -744,6 +760,8 @@ public void observe(List<Map<String, Object>> calls) {
 ![模型客户端：三种协议、角色模型与流式用量](diagrams/model-client.svg)
 
 *图：模型客户端：三种协议、角色模型配置与流式解析及用量记录*
+
+> **面试中怎么讲**：模型客户端我没用 SDK，自己实现了 OpenAI Chat、Responses 和 Anthropic 三种协议。原因是要处理网关差异：有的网关必须带 stream_options 才给流式 usage，有的会拒绝；空工具输出必须是空字符串，发 null 会被某些网关 400。这些只有自己掌控请求体才能处理，用量归一化也要靠它才能把缓存 token 算对。
 
 ### 4. 工具执行的准入检查
 
@@ -839,6 +857,8 @@ for (Map<String, Object> d : limited) {
 ![工具激活：tool_catalog 与按需可见工具](diagrams/tool-catalog.svg)
 
 *图：工具激活：tool_catalog 激活流程、模型可见工具与边界约束*
+
+> **面试中怎么讲**：工具编排我没用向量检索去路由，而是分层：11 个核心工具常驻，其余 27 个通过 tool_catalog 按能力检索激活，一次最多 8 个。理由很直接：工具声明本身占上下文，全量暴露几十个既挤预算又容易选错；而且执行前还有 plan 白名单、激活可见性、审批、沙箱几道门，激活了也不等于能执行。工具集合固定、描述短，关键词匹配就够，不需要 RAG 那套语义索引。
 
 ### 5. 计划模式
 
@@ -937,6 +957,8 @@ public PermissionVerdict evaluate(String toolName, String conversationId, String
 
 *图：审批与权限：哪些工具触发审批 → `permission_rules` 判定与异步等待（HMAC 绑定完整参数、作用域优先级）→ 审批生命周期（挂起、广播、写规则、唤醒）*
 
+> **面试中怎么讲**：审批我做了作用域加参数绑定：允许一次、本次运行、当前会话、始终允许，优先级是 run > conversation > global；持久规则存的是规范化参数的 HMAC，不存明文。这样改一个字符就是一次新调用，必须重新审批，不会出现“允许一次 ls 就等于允许所有命令”的漏洞。
+
 ### 7. 工作区和子进程
 
 `Sandbox` 三道关：
@@ -987,6 +1009,8 @@ if (!"host".equals(filesystem) || !"allowed".equals(network)) {
 return new ProcessLaunch(command, working, cleanEnvironment(env), profilePath, backend);
 ```
 
+> **面试中怎么讲**：沙箱的思路是宁可拒绝也不降级：macOS 上用 Seatbelt 给子进程套 profile，路径 resolve 后必须还在工作区里，环境变量只留白名单，shell 用 shlex 拆参数而不是过 shell 解释。Linux 上没有同等内置机制，我选择直接拒绝需要隔离的进程——这是设计决策，不是没做完。
+
 ### 8. MCP 和电脑操作
 
 MCP 子进程经过同一套沙箱校验；`McpManager` 维护每进程单一 in-flight 请求（`synchronized` + 序号 + `CompletableFuture`）、读取循环、`notifications/tools/list_changed` 刷新、调用失败时重启但**不重发调用**并明确告知结果不确定。电脑操作用 Swift helper 子进程 + `FileChannel.tryLock` 文件锁租约，`session_mismatch` / `stale_observation` 校验，截图写入 `screenshots/{id}.png`。
@@ -1023,6 +1047,8 @@ public Map<String, Object> cloneForRecovery(String sourceRunId, String targetRun
     return save(targetRunId, ..., state);
 }
 ```
+
+> **面试中怎么讲**：恢复我没做重放，而是克隆检查点起一个新 Run：把当时的 model_messages、累计用量、下一步序号、激活的工具、模型调用次数都继承过来，从下一步继续，已经执行过的工具不会再跑。用量和调用次数也继承，所以恢复后预算不会重复计费。
 
 ### 10. 防止运行失控的几道防线
 
@@ -1197,6 +1223,8 @@ return false;
 
 > **为什么摘要必须先校验**：后台角色模型可能返回空内容、偏离主题或被截断；未经校验的摘要写入 `kv` 后会被后续每轮沿用，错误随之放大。校验失败时退回截取式摘要（`fallbackSummary`），避免写入空摘要。
 
+> **面试中怎么讲**：上下文超预算我用了四道闸门，从代价低到高：先截断长工具结果，保留首尾；还不够就对旧前缀做滚动摘要，摘要必须先校验，空或跑题就退回截取；再不够才按用户轮次丢最早的消息；最后还是超就直接报错，不静默截断。关键是每一步都不拆散工具调用和它的结果，否则模型会读不懂。
+
 ### 5. 每步重新检查的必要性
 
 工具结果会累积、单轮就可能超预算；恢复时历史与用量已变化；模型/步骤各自有预算，因此每步请求前和响应后都检查，不能只在开头检查一次。
@@ -1217,6 +1245,8 @@ return false;
 ![记忆存储：Markdown 持久源与 SQLite 投影](diagrams/memory-storage.svg)
 
 *图：记忆存储：Markdown 持久源、SQLite 投影、写入一致性与重建降级*
+
+> **面试中怎么讲**：记忆分了四层：核心记忆每轮都进 system，是稳定事实；长期记忆按请求召回最多 5 条摘要，正文用 memory_read 按需读；Wiki 是带来源的项目事实；任务状态单独走 Task。为什么不全部塞进去？因为上下文是稀缺资源，按需召回加按需读正文，成本可控，也避免模型被无关内容带偏。所有写入都是候选制，人工五项检查通过才生效。
 
 ### 7. 长期记忆
 
@@ -1328,6 +1358,8 @@ public String recall(String query) {
 }
 ```
 
+> **面试中怎么讲**：向量库我最后没上。我算过数据量：active 记忆上限 50 条，候选也就百级，暴力余弦排序 30 个候选就够了；为了这点数据引 Milvus 或 Qdrant，要多一个进程、端口、备份和故障模式，和“零运维”冲突。所以我用的是 SQLite 内嵌 FTS5 加可选 embedding：两路各取前 30，用 RRF 的 1/(60+rank) 融合取前 5；没配 embedding 就只用 FTS5，嵌入服务挂了也降级不阻断 Run。以后数据到万级或多租户，再换 pgvector 或专用向量库。
+
 ### 8. 记忆容量维护
 
 active 超过 50 条时触发 `maintain`：按保留分数（访问次数、更新时间、修订次数）选取候选，由维护模型决定 archive/defer（最多归档超出数量的条目），结果写入 `memory_maintenance_state`；归档可恢复；无模型可用时只记录 deferred 状态，不做自动归档。
@@ -1356,6 +1388,8 @@ active 超过 50 条时触发 `maintain`：按保留分数（访问次数、更�
 
 Task 结构含 `goal / constraints / success_criteria / steps / key_facts / status / spec_revision / spec_bindings / spec_history / run_ids / revision`。`task.update` 禁止修改 Spec 字段（必须用户 `revise_spec`），更新时合并步骤（按 id 或追加）。Run 开始会绑定当前 Spec 版本，后续 Run 用最新版；`task.plan_accept/reject` 对 pending 计划一次性确认。
 
+> **面试中怎么讲**：任务状态我没让模型随便改：goal、约束、验收条件这些 Spec 字段模型只能读，改必须走用户的 spec_revise，每改一次生成新版本；Run 开始时绑定当前版本，已经跑过的 Run 不受新版本影响。这样任务目标和过程记录可追溯，也防止模型中途把验收标准改松。
+
 ### 10.4 避免记忆污染
 
 - 候选制：未经审核不进入上下文；审核强制 5 项检查；风险扫描命中不允许通过，只能修订或隔离。
@@ -1372,6 +1406,8 @@ Task 结构含 `goal / constraints / success_criteria / steps / key_facts / stat
 - 执行结果决定下一步操作；模型不能直接访问文件系统、网络或桌面，均经由 Host 边界。
 
 **设计原因**：模型可能受到提示词注入，可能调用不存在的工具或尝试删除文件。决策权放在 Host 侧，模型无法绕过。
+
+> **面试中怎么讲**：核心是模型提议、Host 决策：模型只输出消息和工具调用，但工具可不可见、要不要审批、能不能执行、结果怎么回传，全是 Host 定的。这么设计是因为模型会被提示词注入，也会调不存在的工具；把决策权放在 Host 侧，模型就没法绕过边界。
 
 ### 11.2 普通模式：一次 Run 的执行闭环
 
@@ -1420,6 +1456,8 @@ failed / cancelled / interrupted ──(run.recover)──▶ 新 Run（recovere
 - 事件记录：`agent_started`、`model_request`、`assistant_message`、`tool_call`、`tool_result`、`context_prepared`、预算事件、`run_recovered`、`agent_completed/agent_failed`。
 
 **区别**：`cancelled` 由 `run.cancel` 触发（通常不再继续），`interrupted` 由 `run.interrupt` 触发（为后续恢复保留现场）。两者都保留检查点，均可恢复。
+
+> **面试中怎么讲**：Run 我用了六个状态：pending、running、completed、failed、cancelled、interrupted。cancelled 是用户主动取消，interrupted 是为恢复保留现场，两者都留检查点都能恢复。失败和取消的 Run 不会自动重启，只有自动化触发的那种才按幂等规则处理。
 
 ### 12.2 检查点字段
 
@@ -1470,6 +1508,8 @@ return out;
 
 `executeRun` 收到 `recoveryState` 后不重新组装上下文，而是直接沿用 `model_messages`、`usage`、`next_step`、`activated_tools`、`model_calls`，所以恢复后的新 Run 既不丢上下文，也不会重复计费。
 
+> **面试中怎么讲**：恢复不是重放，是克隆检查点起新 Run，从下一步继续，已经执行过的工具不会再跑一次。工具失败只记错误不自动重试；MCP 调用失败会重启服务但不重发，结果明确标成不确定——因为工具可能已经产生副作用，重发风险更大。
+
 ### 12.4 建议的验证用例
 
 - 工具循环中中断 → 恢复后从下一步继续，不重复已完成工具调用，用量累计。
@@ -1499,12 +1539,14 @@ Map rec = rpc("run.recover", m("run_id", rid));  // 新 Run，recovered_from_run
 
 - **三层工具**：
   - **核心工具**（常驻）：`read_file`、`list_files`、`write_file`、`shell`、`web_search`、`get_current_time`、`task_create/update/get/list`、`tool_catalog`。
-  - **可选工具**（经 `tool_catalog` 激活）：记忆、Wiki、证据、自动化、`history_*`、`session_search`、`http_request`、`artifact_publish`、`skill_read` 等 32 个。
+  - **可选工具**（经 `tool_catalog` 激活）：记忆、Wiki、证据、自动化、`history_*`、`session_search`、`http_request`、`artifact_publish`、`skill_read` 等 27 个（共 38 个内置工具）。
   - **动态工具**：MCP（`mcp__<server>__<tool>`）与 `computer_*`，需激活 + 审批。
 - **执行前校验顺序**：benchmark 固定工具集 → plan 白名单 → 激活可见性 → 审批/权限规则 → 路径与参数校验 → 执行。
 - **审批规则**：`permission_rules` 无规则 = 待审批；effect 为 allow/deny；作用域优先级 run > conversation > global；HMAC 匹配完整参数（JSON 规范化 + 签名密钥），旧版规则不再匹配，要求人工复核（`legacy_permission_rules_needing_review` 计数）。
 
 （审批的触发条件、判定流程与异步等待生命周期见 8.6 的审批流程图。）
+
+> **面试中怎么讲**：权限判断放在工具侧，不是靠系统提示约束模型。规则按工具名加完整参数的 HMAC 匹配，无规则就是待审批；作用域按 run、conversation、global 优先级取最窄的，同级取最新。这样即使模型被注入，想改个命令蒙混过关也过不了 HMAC，因为参数变了签名就不一样。
 
 ### 13.2 文件、进程和网络
 
@@ -1515,6 +1557,8 @@ Map rec = rpc("run.recover", m("run_id", rid));  // 新 Run，recovered_from_run
 ![安全纵深：审批、沙箱、密钥与内容治理](diagrams/security-layers.svg)
 
 *图：安全纵深：审批门、沙箱、密钥与内容治理四层及 Seatbelt 要点*
+
+> **面试中怎么讲**：网络这块防的是 SSRF：http_request 先解析主机拿到 IP，私网、回环、保留地址直接拒绝，重定向时对每一跳再校验一遍；web_search 默认走无密钥的 DuckDuckGo，配了 Tavily 才用它，失败再回退。
 
 ### 13.3 Prompt Injection 的处理原则
 
@@ -1537,6 +1581,8 @@ Map rec = rpc("run.recover", m("run_id", rid));  // 新 Run，recovered_from_run
 - 调用 `tools/call` 保持 MCP 信封（content、structuredContent、isError），不扁平化为字符串；`isError` 作为工具失败处理。
 - 权限策略：`human_approval`（审批）、`allowed`、`forbidden`；文件系统 `host` 沙箱始终要求审批；调用超时/失败重启服务器但不再重发调用。
 - 前端「设置」可配置启停、参数、环境变量白名单、工作区约束与 macOS Seatbelt；`mcp.add/set_enabled/delete`。
+
+> **面试中怎么讲**：MCP 我当独立子进程管：每个 server 一个进程，stdio 上走 initialize、tools/list、tools/call，响应按请求 id 匹配，支持 tools/list_changed 刷新。失败语义上我选“重启但不重发”：调用可能已经产生副作用，重发风险更大，所以明确告诉模型结果不确定。
 
 ### 14.2 Skill 生命周期
 
@@ -1666,6 +1712,8 @@ job.put("review", reviewInfo);
 return app.installSkill(Json.toMap(job.get("winner")), job, null);
 ```
 
+> **面试中怎么讲**：Skill 自进化我卡得很严：每轮只允许单点编辑，先在开发集 A/B，定稿后用留出集验收；发布门槛是至少 8 个留出任务、每题重复 2 次、bootstrap 95% 区间下界大于 0、符号检验通过，token 和调用增幅不超过 125%，还要做消融和 Shapley 归因。最后必须人工复核 winner 哈希才发布，随时能回滚。
+
 ## 十五、自动化、证据与交付物
 
 ### 15.1 自动化调度
@@ -1738,6 +1786,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 }
 ```
 
+> **面试中怎么讲**：自动化防重复触发靠数据库事务：认领一次执行在一个 BEGIN IMMEDIATE 事务里完成——查是否已有同源未完成 Run、是否已有同一 scheduled_for 的 occurrence，然后建 Run、写 occurrence、推进下次时间，一起提交；去重键是 automation_id 加 scheduled_for 的 sha256。重启时 running 的标 interrupted 不重放，只恢复 pending 一次。
+
 ### 15.2 证据与交付物
 
 - **证据**：工具结果写入 `evidence`（含 `content_sha256`，上限 10000 条滚动）；Trace `trace.get` 统计用量、预算与事件；前端运行页按模型/工具/审批/上下文/后台分类展示。
@@ -1756,6 +1806,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 ![前后端通信：WebSocket 上的 JSON-RPC 2.0](diagrams/rpc-protocol.svg)
 
 *图：前后端通信：一次 rpc.call 的生命周期、两类消息、断线与重连*
+
+> **面试中怎么讲**：交付物和证据是分开的：证据是工具结果原文加哈希，用于事后核对；交付物是 Agent 正式发布的文件或 URL，有元数据、有哈希，只能通过本地校验入口下载。这样“模型说的”和“实际发生的”能对上。
 
 ## 十六、代码阅读顺序
 
@@ -1805,6 +1857,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 
 *图：测试地图：核心不变量 27 个 + RPC 与端到端 22 个 + Skill/RSI 12 个 + Web/数据库/骨架 6 个（共 67 个 JUnit 用例）*
 
+> **面试中怎么讲**：测试我写的是行为不变量，不是追覆盖率：67 个 JUnit 用例分布在 7 个测试类，每个不变量至少一条断言——预算三级、压缩闸门、审批 HMAC、沙箱越界、检查点恢复、自动化幂等、RSI 门槛都有对应用例。踩过的坑也补了回归，比如空工具输出必须是空字符串、取消运行后不能残留审批。
+
 ## 十七、技术选型与权衡
 
 > 本章整理关键实现点的备选方案、取舍理由与适用边界，用于回答「为什么不用 X」。所有理由都对应本仓库的约束与代码，而不是泛泛的优劣对比。
@@ -1834,6 +1888,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 
 **代价**：向量以 JSON 文本存储、全表余弦，规模上限明显；单写者模型不适合高并发多用户。数据量到万级或多租户时应换 pgvector 或专用向量库。
 
+> **面试中怎么讲**：如果面试官问我为什么不用向量数据库，我会先说结论：我没用，因为数据量用不上。active 记忆上限 50 条，暴力余弦排序 30 个候选就够了；引 Milvus 或 pgvector 要多一个服务、备份和故障模式，和零运维冲突。所以我用 SQLite 自带的 FTS5 加可选 embedding，RRF 融合，嵌入挂了就降级。等数据到万级或多租户我再换 pgvector。
+
 ### 17.3 进程间通信：WebSocket + JSON-RPC 2.0
 
 **备选**：REST + 轮询、REST + SSE 两套通道、gRPC、本地 Unix socket。
@@ -1849,6 +1905,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 
 **代价**：大载荷要手工裁剪（`model_request` 的 `request` 字段默认不进广播与 `trace.get`）；单连接上的请求并发由客户端自己管理 `pending` 表与超时。
 
+> **面试中怎么讲**：通信选 WebSocket 加 JSON-RPC，是因为我同时要请求响应和服务端主动推送。用 REST 的话流式得另开 SSE、事件得轮询，等于两套协议；一条 WebSocket 全包了，错误码也有现成约定，70 个方法还能直接列出来做契约测试。
+
 ### 17.4 后端框架与并发模型
 
 **备选**：纯 `HttpServer` + 手写路由、Servlet、Vert.x；线程池 vs 协程 vs 多进程。
@@ -1862,6 +1920,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 - 线程池与 `CompletableFuture` 的阻塞模型让「等待审批」实现直接，不需要把整个循环改写成回调。
 
 **代价**：并发上限取决于线程池；CPU 密集操作会占用工作线程，因此 token 估算使用轻量公式而不是分词器。
+
+> **面试中怎么讲**：后端用 Spring Boot 加平台线程池，是因为负载全是 IO 等待——模型流式、HTTP 工具、子进程、等审批。每个 Run 一个 CompletableFuture，审批等待阻塞在 future.get()，取消用 future.cancel(true) 协作中断；不用虚拟线程是因为单机并发几十个 Run，平台线程池已经够，复杂度更低。
 
 ### 17.5 模型接入：三种协议自实现，不依赖 SDK 或 LangChain
 
@@ -1877,11 +1937,13 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 
 **代价**：新协议要自己加；网关兼容性依赖实测。
 
+> **面试中怎么讲**：模型接入我写了三种协议，没用 SDK 也没用 LangChain。得自己处理网关差异，比如有的网关必须带 stream_options 才给流式 usage，有的直接拒绝；空工具输出必须是空字符串。用量归一化也要跨协议把缓存 token 算对。不用框架还因为循环、预算、审批都在我手里，框架黑盒会挡住恢复和审计。
+
 ### 17.6 工具治理：常驻 + 按需激活，而不是全量暴露
 
 **备选**：把全部工具声明都给模型、动态路由、每次只给一个工具。
 
-**选择**：核心 11 个常驻；其余 32 个经 `tool_catalog` 按能力检索激活，每次最多 8 个；动态 MCP 与 `computer_*` 同样要激活。
+**选择**：核心 11 个常驻；其余 27 个经 `tool_catalog` 按能力检索激活，每次最多 8 个；动态 MCP 与 `computer_*` 同样要激活。
 
 **理由**：
 - 工具声明本身占上下文（每份几十到几百 token），全部暴露会挤占历史预算。
@@ -1890,6 +1952,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 - 执行前仍要过模式白名单、激活可见性、审批与沙箱，激活不等于可执行。
 
 **代价**：多一次工具调用往返；System 提示明确要求「调用可选能力前先检索」。
+
+> **面试中怎么讲**：工具暴露我选分层而不是 RAG：11 个核心工具常驻，其余 27 个走 tool_catalog 按能力检索激活，一次最多 8 个。工具声明占上下文，几十个全给既挤预算又容易选错；执行前还有白名单、激活、审批、沙箱几道门。工具集合固定、描述短，关键词匹配就够，不需要向量检索。
 
 ### 17.7 上下文压缩：四道闸门，而不是只截断或只丢历史
 
@@ -1905,6 +1969,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 
 **代价**：压缩逻辑复杂；阈值与不变量需要单独测试（`CoreRuntimeTest`）。
 
+> **面试中怎么讲**：压缩用四道闸门，不是只截断也不是只丢历史。先截断长工具结果留首尾，不行再对旧前缀滚动摘要——摘要必须校验，空或跑题就退回截取；再不行按用户轮次丢最早的；还超就报错。全程保护工具调用和结果不拆散。
+
 ### 17.8 审批与沙箱：HMAC 绑定完整参数 + macOS Seatbelt
 
 **备选**：按工具名白名单、按命令前缀或正则匹配、每次审批；沙箱用容器或 bubblewrap。
@@ -1919,6 +1985,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 
 **代价**：非 macOS 平台上 `shell` 与默认 MCP 不可用（返回明确错误）。
 
+> **面试中怎么讲**：审批的持久规则我存的是规范化参数的 HMAC，不存明文。这样改一个字符就是一次新调用，必须重新审批。沙箱上 macOS 用 Seatbelt，非 macOS 直接拒绝需要隔离的进程，不降级裸跑——宁可功能少一点，也不留能绕过沙箱的口子。
+
 ### 17.9 检查点恢复与自动化幂等
 
 **备选**：只存最终结果、从崩溃点重放、内存去重、时间窗去重。
@@ -1931,6 +1999,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 - 内存去重重启即丢失；时间窗去重边界模糊。唯一键 + 事务把「查重 → 建会话/消息/Run → 写 occurrence → 更新下次时间」做成原子操作。
 
 **代价**：检查点体积随历史增长，只保留最新一份（`ON CONFLICT(run_id) DO UPDATE`）。
+
+> **面试中怎么讲**：恢复我做的是检查点克隆起新 Run，继承消息、用量和调用次数，从下一步继续，已执行的工具不重跑。自动化幂等靠数据库唯一键加 BEGIN IMMEDIATE，把查重、建 Run、写 occurrence、推进下次时间放在一个事务里，去重键是 automation_id 加 scheduled_for 的哈希。
 
 ### 17.10 Skill RSI：统计门槛 + 人工门控
 
@@ -1946,6 +2016,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 
 **代价**：评测成本高（dev + 回归 + 留出，每题重复 2 次），默认不自动触发。
 
+> **面试中怎么讲**：Skill 自进化我不敢让它自动上线：每轮只能改一处，开发集 A/B 之后用留出集验收；发布要求至少 8 个留出任务、重复 2 次、bootstrap 95% 区间下界大于 0、符号检验通过，成本涨幅不超过 25%，还要做消融归因。最后人工复核哈希才能发布，随时能回滚。
+
 ### 17.11 前端：Electron + 事件驱动刷新
 
 **备选**：Tauri、纯浏览器页面、轮询刷新。
@@ -1959,6 +2031,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 - Electron 直接读写本地文件与进程，与 Host 同机同用户，不需要额外鉴权层。
 
 **代价**：安装包体积较大；桌面端构建依赖 Node 20。
+
+> **面试中怎么讲**：前端刷新是事件驱动的：流式 token 只更新本地状态，不查库，否则界面追不上输出；只有持久事件，比如工具结果、审批、运行结束，才去失效对应查询。长任务那个 send 调用我单独给了 30 分钟超时，因为可能一直等着审批。
 
 ### 17.12 备选方案速查
 
@@ -1990,6 +2064,8 @@ for (Row row : rows) {                                       // 仅 pending 恢�
 - **文档与测试同步**：改动用例数、测试地图、环境变量表在提交时一起更新，避免文档与代码漂移。
 
 ---
+
+> **面试中怎么讲**：总结成一句：每个选型我都知道备选是什么、为什么没选、代价在哪。比如 SQLite 的单写者、非 macOS 没有同等沙箱，我都认，也写进了文档——面试官追问边界时，能答出代价比只讲优点更可信。
 
 ## 十八、项目面经
 
